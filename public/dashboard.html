@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GNDEC – Event Manager | Dashboard</title>
+  <link type="text/css" href="css/bootstrap.css" rel="stylesheet">
+  <link type="text/css" href="css/gndec-style.css" rel="stylesheet">
+  <script type="text/javascript" src="js/jquery-1.8.2.min.js"></script>
+  <script type="text/javascript" src="js/bootstrap.js"></script>
+  <style>
+    .status-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      font-size: 11px;
+      font-weight: bold;
+      border-radius: 3px;
+      color: #fff;
+    }
+    .status-completed { background: #5cb85c; }
+    .status-draft { background: #f0ad4e; }
+    .action-btns {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-sm-green {
+      display: inline-block;
+      padding: 2px 9px;
+      font-size: 12px;
+      color: #fff;
+      background-color: #5cb85c;
+      border: 1px solid #4cae4c;
+      cursor: pointer;
+      text-decoration: none;
+      border-radius: 3px;
+    }
+    .btn-sm-green:hover { background-color: #449d44; color: #fff; text-decoration: none; }
+    .btn-sm-blue {
+      display: inline-block;
+      padding: 2px 9px;
+      font-size: 12px;
+      color: #fff;
+      background-color: #337ab7;
+      border: 1px solid #2e6da4;
+      cursor: pointer;
+      text-decoration: none;
+      border-radius: 3px;
+    }
+    .btn-sm-blue:hover { background-color: #286090; color: #fff; text-decoration: none; }
+    .btn-sm-red {
+      display: inline-block;
+      padding: 2px 9px;
+      font-size: 12px;
+      color: #fff;
+      background-color: #d9534f;
+      border: 1px solid #d43f3a;
+      cursor: pointer;
+      text-decoration: none;
+      border-radius: 3px;
+    }
+    .btn-sm-red:hover {
+      background-color: #c9302c;
+      color: #fff;
+      text-decoration: none;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    .table-wrap table {
+      min-width: 900px;
+    }
+    .filter-bar {
+      background: #f8f8f8;
+      border: 1px solid #ccc;
+      padding: 12px 15px;
+      margin-bottom: 15px;
+      border-radius: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .filter-bar label {
+      font-weight: 600;
+      margin-right: 3px;
+      font-size: 13px;
+      margin-bottom: 0;
+    }
+    .filter-bar input[type="text"],
+    .filter-bar select {
+      height: 30px;
+      padding: 3px 8px;
+      border: 1px solid #ccc;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      border-radius: 3px;
+    }
+    .filter-bar .search-input {
+      width: 200px;
+    }
+    .filter-bar .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-search {
+      background: #2a7fc1;
+      color: #fff;
+      border: none;
+      padding: 4px 15px;
+      border-radius: 3px;
+      cursor: pointer;
+      height: 30px;
+      white-space: nowrap;
+    }
+    .btn-search:hover {
+      background: #1a5f91;
+    }
+    .btn-filter {
+      background: #2a7fc1;
+      color: #fff;
+      border: none;
+      padding: 4px 15px;
+      border-radius: 3px;
+      cursor: pointer;
+      height: 30px;
+    }
+    .btn-filter:hover {
+      background: #1a5f91;
+    }
+    .btn-reset {
+      background: #ccc;
+      color: #333;
+      border: none;
+      padding: 4px 15px;
+      border-radius: 3px;
+      cursor: pointer;
+      height: 30px;
+    }
+    .btn-reset:hover {
+      background: #aaa;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER IMAGE -->
+  <div class="header-logo">
+    <img src="Images/Header.png" alt="Guru Nanak Dev Engineering College, Ludhiana">
+  </div>
+
+  <!-- RED ACCENT LINE -->
+  <div class="accent-line"></div>
+
+  <!-- NAVBAR COMPONENT -->
+  <div id="navbarContainer"></div>
+
+  <!-- CONTENT -->
+  <div class="content-area">
+
+    <div class="page-heading">Event Manager – Dashboard</div>
+
+    <!-- Search & Filter Bar -->
+    <div class="filter-bar">
+      <div class="filter-group" style="flex: 1.5;">
+        <label>Search:</label>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search by event name..." style="width: 200px;">
+        <button class="btn-search" onclick="applyFilters()">
+          <i class="icon-search icon-white"></i> Search
+        </button>
+      </div>
+      
+      <button class="btn-filter" onclick="toggleFilterPanel()">
+        <i class="icon-filter icon-white"></i> Filter
+      </button>
+      
+      <button class="btn-reset" onclick="resetFilters()">Reset</button>
+    </div>
+
+    <!-- Advanced Filter Panel -->
+    <div id="filterPanel" style="display: none; background: #f8f8f8; border: 1px solid #ccc; border-top: none; padding: 15px; margin-bottom: 15px; border-radius: 0 0 4px 4px;">
+      <div style="display: flex; flex-wrap: wrap; gap: 20px;">
+        
+        <div style="flex: 1; min-width: 180px;">
+          <label style="font-weight: 700; color: #333; display: block; margin-bottom: 8px; font-size: 14px;">Society</label>
+          <select id="filterSociety" class="form-control" style="width: 100%;">
+            <option value="">All Societies</option>
+            <option value="Technical Society">Technical Society</option>
+            <option value="Sports / Cultural">Sports / Cultural</option>
+            <option value="NCC">NCC</option>
+            <option value="NSS">NSS</option>
+          </select>
+        </div>
+        
+        <div style="flex: 1; min-width: 180px;">
+          <label style="font-weight: 700; color: #333; display: block; margin-bottom: 8px; font-size: 14px;">Date</label>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <div style="flex: 1;">
+              <label style="font-size: 12px; color: #555;">From</label>
+              <input type="date" id="filterDateFrom" class="form-control" style="width: 100%;">
+            </div>
+            <div style="flex: 1;">
+              <label style="font-size: 12px; color: #555;">To</label>
+              <input type="date" id="filterDateTo" class="form-control" style="width: 100%;">
+            </div>
+          </div>
+        </div>
+        
+        <div style="flex: 1; min-width: 120px;">
+          <label style="font-weight: 700; color: #333; display: block; margin-bottom: 8px; font-size: 14px;">Status</label>
+          <select id="filterStatus" class="form-control" style="width: 100%;">
+            <option value="">All</option>
+            <option value="draft">Draft</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+        
+      </div>
+      
+      <div style="text-align: right; margin-top: 15px;">
+        <button class="btn-filter" onclick="applyFilters()">Apply Filters</button>
+      </div>
+    </div>
+
+
+
+    <!-- Pagination Controls -->
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding: 8px 12px; background: #f8f8f8; border: 1px solid #ccc; border-radius: 4px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="font-size: 13px; color: #555; font-weight: 600;">Show:</span>
+              <select id="pageSizeSelect" onchange="changePageSize()" style="height: 30px; padding: 3px 8px; border: 1px solid #ccc; border-radius: 3px; font-size: 13px; background: #fff;">
+                <option value="10">10 Events</option>
+                <option value="25" selected>25 Events</option>
+                <option value="50">50 Events</option>
+                <option value="75">75 Events</option>
+                <option value="100">100 Events</option>
+              </select>
+              <span style="font-size: 13px; color: #888;">per page</span>
+            </div>
+            
+            <div id="paginationControls" style="display: flex; align-items: center; gap: 8px;">
+              <button onclick="goToPage(currentPage - 1)" id="prevPageBtn" class="btn btn-small" style="padding: 2px 12px; font-size: 13px;" disabled>
+                <i class="icon-chevron-left"></i> Previous
+              </button>
+              <span id="pageInfo" style="font-size: 13px; color: #555; padding: 0 10px;">
+                Page 1 of 1
+              </span>
+              <button onclick="goToPage(currentPage + 1)" id="nextPageBtn" class="btn btn-small" style="padding: 2px 12px; font-size: 13px;" disabled>
+                Next <i class="icon-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+
+
+    <!-- Events Table -->
+    <div class="panel">
+      <div class="panel-heading">List of Events</div>
+      <div class="panel-body" style="padding:0;">
+        <div class="table-wrap">
+          <table class="data-table" id="eventsTable">
+            <thead>
+              <tr>
+                <th style="width:50px;">S.No.</th>
+                <th>Event Name</th>
+                <th>Type</th>
+                <th>Date</th>
+                <th>Venue</th>
+                <th>Society</th>
+                <th>Coordinator</th>
+                <th>Status</th>
+                <th style="min-width:180px;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="eventsTableBody">
+              <tr>
+                <td colspan="9" style="text-align:center; padding:20px; color:#999;">
+                  Loading events...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:right; margin-top:12px;">
+      <a href="create-event.html" class="btn btn-primary btn-small">
+        <i class="icon-plus icon-white"></i> Create New Event
+      </a>
+    </div>
+
+  </div>
+
+</div>
+
+<script src="./js/dashboard.js"></script>
+<script>
+  $(function() {
+    $("#navbarContainer").load("navbar.html", function() {
+      const userSociety = localStorage.getItem("userSociety") || "csi";
+      const societyNames = {
+        csi: "CSI Member",
+        datascience: "Data Science Club",
+        iste: "ISTE Member",
+        ncc: "NCC Cadet",
+        nss: "NSS Volunteer",
+        sports: "Sports Committee",
+        cultural: "Cultural Committee",
+      };
+      const userDisplay = document.getElementById("userDisplay");
+      if (userDisplay) {
+        userDisplay.textContent = societyNames[userSociety] || userSociety;
+      }
+      
+      const societyConfig = {
+        csi: { logo: "Images/CSIFINALLOGO (1).png", name: "Computer Society of India" },
+        datascience: { logo: "Images/datascience-logo.png", name: "Data Science Club" },
+        iste: { logo: "Images/iste-logo.png", name: "ISTE" },
+        ncc: { logo: "Images/ncc-logo.png", name: "NCC" },
+        nss: { logo: "Images/nss-logo.png", name: "NSS" },
+        sports: { logo: "Images/sports-logo.png", name: "Sports Committee" },
+        cultural: { logo: "Images/cultural-logo.png", name: "Cultural Committee" },
+      };
+      
+      const config = societyConfig[userSociety];
+      if (config) {
+        const logoImg = document.getElementById("societyLogo");
+        const nameElement = document.getElementById("societyName");
+        if (logoImg) logoImg.src = config.logo;
+        if (nameElement) nameElement.innerHTML = config.name;
+      }
+    });
+  });
+  
+  function logout() {
+    if (confirm("Are you sure you want to logout?")) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("userSociety");
+      localStorage.removeItem("username");
+      localStorage.removeItem("viewReportId");
+      localStorage.removeItem("eventDraftId");
+      window.location.href = "index.html";
+    }
+  }
+</script>
+</body>
+</html>

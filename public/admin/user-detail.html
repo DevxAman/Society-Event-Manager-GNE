@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GNDEC – User Details</title>
+  <link type="text/css" href="../css/bootstrap.css" rel="stylesheet">
+  <link type="text/css" href="../css/gndec-style.css" rel="stylesheet">
+</head>
+<body>
+<div class="container">
+
+  <div class="header-logo">
+    <img src="../Images/Header.png" alt="Guru Nanak Dev Engineering College, Ludhiana">
+  </div>
+  <div class="accent-line"></div>
+
+  <div id="navbar-placeholder"></div>
+
+  <div class="content-area">
+    <div class="page-heading" id="pageTitle">User Details</div>
+
+    <div id="userInfo" class="panel">
+      <div class="panel-heading">User Information</div>
+      <div class="panel-body" id="userInfoBody"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-heading">Events by this User</div>
+      <div class="panel-body" style="padding:0;">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Event Name</th><th>Type</th><th>Event Date</th><th>Created</th><th>Status</th><th>Report</th><th>Action</th></tr>
+            </thead>
+            <tbody id="eventsTableBody"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" style="display:none;padding:30px;text-align:center;color:#888;">No events created by this user.</div>
+      </div>
+    </div>
+
+    <div id="pagination" style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;">
+      <span id="pageInfo"></span>
+      <div>
+        <button class="btn btn-small" id="prevPage" onclick="changePage(-1)">← Previous</button>
+        <button class="btn btn-small" id="nextPage" onclick="changePage(1)">Next →</button>
+      </div>
+    </div>
+
+    <a href="/admin/users.html" class="btn btn-small">← Back to Users</a>
+  </div>
+
+</div>
+<script type="text/javascript" src="../js/jquery-1.8.2.min.js"></script>
+<script type="text/javascript" src="../js/bootstrap.js"></script>
+<script>
+const API = "/api/admin";
+let token = localStorage.getItem("token");
+let currentPage = 1, totalPages = 1;
+const userId = new URLSearchParams(window.location.search).get("id");
+
+function checkAuth() {
+  if (!token) { window.location.href = "../index.html"; return; }
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1]));
+    if (payload.role !== "admin") { alert("Admin access required"); window.location.href = "../dashboard.html"; }
+  } catch(e) { window.location.href = "../index.html"; }
+  if (!userId) { window.location.href = "users.html"; }
+}
+checkAuth();
+
+fetch("../navbar.html")
+  .then(r => r.text())
+  .then(html => {
+    document.getElementById("navbar-placeholder").innerHTML = html;
+    const homeLink = document.getElementById("homeLink");
+    if (homeLink) homeLink.href = "../admin/index.html";
+    const ud = document.getElementById("userDisplay");
+    if (ud) ud.textContent = localStorage.getItem("username") || "Admin";
+    const adminItem = document.getElementById("adminNavItem");
+    if (adminItem) adminItem.style.display = "";
+    const createBtn = document.getElementById("createEventNavItem");
+    if (createBtn) createBtn.style.display = "none";
+  });
+
+async function loadUserDetail(page) {
+  currentPage = page;
+  try {
+    const res = await fetch(`${API}/users/${userId}?page=${page}&limit=20`, { headers: { Authorization: `Bearer ${token}` } });
+    if (res.status === 401) { window.location.href = "../index.html"; return; }
+    const data = await res.json();
+
+    document.getElementById("pageTitle").textContent = `User: ${data.user.username}`;
+
+    const societyNames = { csi:"CSI", datascience:"Data Science Club", iste:"ISTE", ncc:"NCC", nss:"NSS", sports:"Sports Committee", cultural:"Cultural Committee", Admin:"Admin" };
+    const date = data.user.createdAt ? new Date(data.user.createdAt).toLocaleDateString("en-IN", { day:"numeric", month:"long", year:"numeric" }) : "-";
+    document.getElementById("userInfoBody").innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;gap:20px;font-size:14px;">
+        <div><strong>Username:</strong> ${data.user.username}</div>
+        <div><strong>Society:</strong> ${societyNames[data.user.society] || data.user.society}</div>
+        <div><strong>Role:</strong> <span class="label ${data.user.role === 'admin' ? 'label-important' : 'label-info'}">${data.user.role}</span></div>
+        <div><strong>Registered:</strong> ${date}</div>
+        <div><strong>Total Events:</strong> ${data.totalEvents}</div>
+      </div>`;
+
+    totalPages = data.pages;
+    const tbody = document.getElementById("eventsTableBody");
+    const empty = document.getElementById("emptyState");
+    tbody.innerHTML = "";
+
+    if (!data.events || data.events.length === 0) {
+      empty.style.display = "block";
+      document.getElementById("pagination").style.display = "none";
+      return;
+    }
+    empty.style.display = "none";
+    document.getElementById("pagination").style.display = "flex";
+
+    data.events.forEach(e => {
+      const eDate = e.startDate ? new Date(e.startDate).toLocaleDateString("en-IN") : "-";
+      const cDate = e.createdAt ? new Date(e.createdAt).toLocaleDateString("en-IN") : "-";
+      const statusHtml = e.status === "completed" ? '<span class="label label-success">Completed</span>' : '<span class="label label-warning">Draft</span>';
+      const reportHtml = e.reportGenerated ? '<span class="label label-success">Generated</span>' : '<span class="label label-warning">Pending</span>';
+      tbody.innerHTML += `
+        <tr>
+          <td>${e.eventName || "-"}</td>
+          <td>${e.eventSubcategory || "-"}</td>
+          <td>${eDate}</td>
+          <td>${cDate}</td>
+          <td>${statusHtml}</td>
+          <td>${reportHtml}</td>
+          <td><a href="event-detail.html?id=${e._id}" class="btn-sm-blue">View</a></td>
+        </tr>`;
+    });
+
+    document.getElementById("pageInfo").textContent = `Page ${data.page} of ${totalPages} (${data.totalEvents} events)`;
+    document.getElementById("prevPage").disabled = currentPage <= 1;
+    document.getElementById("nextPage").disabled = currentPage >= totalPages;
+  } catch(e) { console.error(e); }
+}
+
+function changePage(delta) {
+  const next = currentPage + delta;
+  if (next >= 1 && next <= totalPages) loadUserDetail(next);
+}
+
+loadUserDetail(1);
+
+function logout() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("userSociety");
+  localStorage.removeItem("username");
+  localStorage.removeItem("role");
+  window.location.href = "../index.html";
+}
+</script>
+</body>
+</html>

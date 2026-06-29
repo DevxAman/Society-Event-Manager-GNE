@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GNDEC – Admin Events</title>
+  <link type="text/css" href="../css/bootstrap.css" rel="stylesheet">
+  <link type="text/css" href="../css/gndec-style.css" rel="stylesheet">
+</head>
+<body>
+<div class="container">
+
+  <div class="header-logo">
+    <img src="../Images/Header.png" alt="Guru Nanak Dev Engineering College, Ludhiana">
+  </div>
+  <div class="accent-line"></div>
+
+  <div id="navbar-placeholder"></div>
+
+  <div class="content-area">
+    <div class="page-heading">All Events</div>
+
+    <div class="filter-bar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <label>Search:</label>
+      <input type="text" id="searchInput" placeholder="Event name..." style="width:160px;">
+      <label>Society:</label>
+      <select id="societyFilter" style="width:140px;">
+        <option value="">All Societies</option>
+        <option value="CSI">CSI</option>
+        <option value="Data Science Club">Data Science Club</option>
+        <option value="ISTE">ISTE</option>
+        <option value="NCC">NCC</option>
+        <option value="NSS">NSS</option>
+        <option value="Sports Committee">Sports Committee</option>
+        <option value="Cultural Committee">Cultural Committee</option>
+      </select>
+      <label>Status:</label>
+      <select id="statusFilter" style="width:110px;">
+        <option value="">All</option>
+        <option value="completed">Completed</option>
+        <option value="draft">Draft</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+      </select>
+      <button class="btn btn-primary btn-small" onclick="loadEvents(1)"><i class="icon-search icon-white"></i> Filter</button>
+      <button class="btn btn-small" onclick="document.getElementById('searchInput').value='';document.getElementById('societyFilter').value='';document.getElementById('statusFilter').value='';loadEvents(1)">Clear</button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-heading">Events List</div>
+      <div class="panel-body" style="padding:0;">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Event Name</th><th>Society</th><th>Type</th><th>Date</th><th>User</th><th>Status</th><th>Report</th><th>Action</th></tr>
+            </thead>
+            <tbody id="eventsTableBody"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" style="display:none;padding:30px;text-align:center;color:#888;">No events found.</div>
+      </div>
+    </div>
+
+    <div id="pagination" style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;">
+      <span id="pageInfo"></span>
+      <div>
+        <button class="btn btn-small" id="prevPage" onclick="changePage(-1)">← Previous</button>
+        <button class="btn btn-small" id="nextPage" onclick="changePage(1)">Next →</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script type="text/javascript" src="../js/jquery-1.8.2.min.js"></script>
+<script type="text/javascript" src="../js/bootstrap.js"></script>
+<script>
+const API = "/api/admin";
+let token = localStorage.getItem("token");
+let currentPage = 1, totalPages = 1;
+
+function checkAuth() {
+  if (!token) { window.location.href = "../index.html"; return; }
+  try { const p = JSON.parse(atob(token.split(".")[1])); if (p.role !== "admin") { alert("Admin access required"); window.location.href = "../dashboard.html"; } }
+  catch(e) { window.location.href = "../index.html"; }
+}
+checkAuth();
+
+fetch("../navbar.html")
+  .then(r => r.text())
+  .then(html => {
+    document.getElementById("navbar-placeholder").innerHTML = html;
+    const homeLink = document.getElementById("homeLink");
+    if (homeLink) homeLink.href = "index.html";
+    const ud = document.getElementById("userDisplay");
+    if (ud) ud.textContent = localStorage.getItem("username") || "Admin";
+    const adminItem = document.getElementById("adminNavItem");
+    if (adminItem) adminItem.style.display = "";
+    const createBtn = document.getElementById("createEventNavItem");
+    if (createBtn) createBtn.style.display = "none";
+  });
+
+async function loadEvents(page) {
+  currentPage = page;
+  const search = document.getElementById("searchInput").value;
+  const society = document.getElementById("societyFilter").value;
+  const status = document.getElementById("statusFilter").value;
+  const params = new URLSearchParams({ page, limit: 20 });
+  if (search) params.set("search", search);
+  if (society) params.set("society", society);
+  if (status) params.set("status", status);
+
+  try {
+    const res = await fetch(`${API}/events?${params}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (res.status === 401) { window.location.href = "../index.html"; return; }
+    const data = await res.json();
+    totalPages = data.pages;
+
+    const tbody = document.getElementById("eventsTableBody");
+    const empty = document.getElementById("emptyState");
+    tbody.innerHTML = "";
+
+    if (!data.events || data.events.length === 0) {
+      empty.style.display = "block";
+      document.getElementById("pagination").style.display = "none";
+      return;
+    }
+    empty.style.display = "none";
+    document.getElementById("pagination").style.display = "flex";
+
+    data.events.forEach(e => {
+      const date = e.startDate ? new Date(e.startDate).toLocaleDateString("en-IN") : "-";
+      const statusClass = e.status === "completed" ? "label-success" : e.status === "draft" ? "label-warning" : e.status === "approved" ? "label-info" : "label-important";
+      const reportClass = e.reportGenerated ? "label-success" : "label-warning";
+      const reportText = e.reportGenerated ? "Generated" : "Pending";
+      const userStr = e.user ? `${e.user.username} (${e.user.society})` : "-";
+      tbody.innerHTML += `
+        <tr>
+          <td>${e.eventName || "-"}</td>
+          <td>${e.organizingSociety || "-"}</td>
+          <td>${e.eventSubcategory || "-"}</td>
+          <td>${date}</td>
+          <td>${userStr}</td>
+          <td><span class="label ${statusClass}">${e.status}</span></td>
+          <td><span class="label ${reportClass}">${reportText}</span></td>
+          <td class="action-btns">
+            <a href="event-detail.html?id=${e._id}" class="btn-sm-blue">View</a>
+            ${e.reportGenerated ? `<a href="${API}/events/${e._id}/report/download?token=${token}" class="btn-sm-green" target="_blank">PDF</a>` : ''}
+          </td>
+        </tr>`;
+    });
+
+    document.getElementById("pageInfo").textContent = `Page ${data.page} of ${totalPages} (${data.total} events)`;
+    document.getElementById("prevPage").disabled = currentPage <= 1;
+    document.getElementById("nextPage").disabled = currentPage >= totalPages;
+  } catch(e) { console.error(e); }
+}
+
+function changePage(delta) {
+  const next = currentPage + delta;
+  if (next >= 1 && next <= totalPages) loadEvents(next);
+}
+
+loadEvents(1);
+
+function logout() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("userSociety");
+  localStorage.removeItem("username");
+  localStorage.removeItem("role");
+  window.location.href = "../index.html";
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GNDEC – Reports & Bulk Download</title>
+  <link type="text/css" href="../css/bootstrap.css" rel="stylesheet">
+  <link type="text/css" href="../css/gndec-style.css" rel="stylesheet">
+  <style>
+    .period-card { border:1px solid #ccc; padding:20px; margin-bottom:18px; background:#f9f9f9; border-radius:4px; }
+    .period-card h5 { margin-top:0; color:#2a7fc1; border-bottom:2px solid #2a7fc1; padding-bottom:8px; }
+    .period-card .form-group { margin-bottom:10px; }
+    .period-card label { font-weight:600; font-size:13px; display:block; margin-bottom:3px; }
+    .period-card input, .period-card select { height:30px; padding:3px 7px; border:1px solid #ccc; font-size:13px; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header-logo">
+    <img src="../Images/Header.png" alt="Guru Nanak Dev Engineering College, Ludhiana">
+  </div>
+  <div class="accent-line"></div>
+
+  <div id="navbar-placeholder"></div>
+
+  <div class="content-area">
+    <div class="page-heading">Reports & Bulk Download</div>
+
+    <div id="bulkDownloadSection">
+
+      <div class="period-card">
+        <h5>Weekly Reports</h5>
+        <div style="display:flex;gap:15px;flex-wrap:wrap;align-items:end;">
+          <div class="form-group">
+            <label>Current Week</label>
+            <button class="btn btn-danger btn-small" onclick="downloadBulk('weekly', getWeekStart(), getWeekEnd())">
+              <i class="icon-download icon-white"></i> Download This Week
+            </button>
+          </div>
+        </div>
+        <div style="display:flex;gap:15px;flex-wrap:wrap;align-items:end;">
+          <div class="form-group">
+            <label>Start Date</label>
+            <input type="date" id="weeklyStart">
+          </div>
+          <div class="form-group">
+            <label>End Date</label>
+            <input type="date" id="weeklyEnd">
+          </div>
+          <div class="form-group">
+            <label>&nbsp;</label>
+            <button class="btn btn-danger btn-small" onclick="downloadBulk('weekly', document.getElementById('weeklyStart').value, document.getElementById('weeklyEnd').value)">
+              <i class="icon-download icon-white"></i> Download Custom Week
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="period-card">
+        <h5>Monthly Reports</h5>
+        <div style="display:flex;gap:15px;flex-wrap:wrap;align-items:end;">
+          <div class="form-group">
+            <label>Select Month</label>
+            <input type="month" id="monthlyPicker">
+          </div>
+          <div class="form-group">
+            <label>&nbsp;</label>
+            <button class="btn btn-danger btn-small" onclick="downloadMonthlyPreset()">
+              <i class="icon-download icon-white"></i> Download This Month
+            </button>
+          </div>
+        </div>
+        <div style="display:flex;gap:15px;flex-wrap:wrap;align-items:end;">
+          <div class="form-group">
+            <label>Start Date</label>
+            <input type="date" id="monthlyStart">
+          </div>
+          <div class="form-group">
+            <label>End Date</label>
+            <input type="date" id="monthlyEnd">
+          </div>
+          <div class="form-group">
+            <label>&nbsp;</label>
+            <button class="btn btn-danger btn-small" onclick="downloadBulk('monthly', document.getElementById('monthlyStart').value, document.getElementById('monthlyEnd').value)">
+              <i class="icon-download icon-white"></i> Download Custom Range
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="period-card">
+        <h5>Yearly Reports</h5>
+        <p style="font-size:13px;color:#666;margin-bottom:12px;">Select a custom date range for the yearly period. Supports non-calendar-year periods (e.g., Jun 2025 – Jun 2026).</p>
+        <div style="display:flex;gap:15px;flex-wrap:wrap;align-items:end;">
+          <div class="form-group">
+            <label>Start Date</label>
+            <input type="date" id="yearlyStart">
+          </div>
+          <div class="form-group">
+            <label>End Date</label>
+            <input type="date" id="yearlyEnd">
+          </div>
+          <div class="form-group">
+            <label>&nbsp;</label>
+            <button class="btn btn-danger btn-small" onclick="downloadBulk('yearly', document.getElementById('yearlyStart').value, document.getElementById('yearlyEnd').value)">
+              <i class="icon-download icon-white"></i> Download Yearly Reports
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="downloadStatus" style="display:none;margin-top:15px;padding:15px;background:#fcf8e3;border:1px solid #faebcc;border-radius:4px;font-size:14px;"></div>
+  </div>
+
+</div>
+<script type="text/javascript" src="../js/jquery-1.8.2.min.js"></script>
+<script type="text/javascript" src="../js/bootstrap.js"></script>
+<script>
+const API = "/api/admin";
+let token = localStorage.getItem("token");
+
+function checkAuth() {
+  if (!token) { window.location.href = "../index.html"; return; }
+  try { const p = JSON.parse(atob(token.split(".")[1])); if (p.role !== "admin") { alert("Admin access required"); window.location.href = "../dashboard.html"; } }
+  catch(e) { window.location.href = "../index.html"; }
+}
+checkAuth();
+
+fetch("../navbar.html")
+  .then(r => r.text())
+  .then(html => {
+    document.getElementById("navbar-placeholder").innerHTML = html;
+    const homeLink = document.getElementById("homeLink");
+    if (homeLink) homeLink.href = "index.html";
+    const ud = document.getElementById("userDisplay");
+    if (ud) ud.textContent = localStorage.getItem("username") || "Admin";
+    const adminItem = document.getElementById("adminNavItem");
+    if (adminItem) adminItem.style.display = "";
+    const createBtn = document.getElementById("createEventNavItem");
+    if (createBtn) createBtn.style.display = "none";
+  });
+
+function getWeekStart() {
+  const now = new Date();
+  const day = now.getDay();
+  const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+  const monday = new Date(now.setDate(diff));
+  return monday.toISOString().split("T")[0];
+}
+
+function getWeekEnd() {
+  const now = new Date();
+  const day = now.getDay();
+  const diff = now.getDate() - day + (day === 0 ? 0 : 7 - day);
+  const sunday = new Date(now.setDate(diff));
+  return sunday.toISOString().split("T")[0];
+}
+
+function getMonthStart(monthStr) {
+  if (!monthStr) {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split("T")[0];
+  }
+  return monthStr + "-01";
+}
+
+function getMonthEnd(monthStr) {
+  let year, month;
+  if (!monthStr) {
+    const now = new Date();
+    year = now.getFullYear();
+    month = now.getMonth();
+  } else {
+    const parts = monthStr.split("-");
+    year = parseInt(parts[0]);
+    month = parseInt(parts[1]) - 1;
+  }
+  const lastDay = new Date(year, month + 1, 0).getDate();
+  return new Date(year, month, lastDay).toISOString().split("T")[0];
+}
+
+function downloadMonthlyPreset() {
+  const picker = document.getElementById("monthlyPicker").value;
+  const start = getMonthStart(picker);
+  const end = getMonthEnd(picker);
+  downloadBulk("monthly", start, end);
+}
+
+async function downloadBulk(periodType, startDate, endDate) {
+  if (!startDate || !endDate) {
+    alert("Please select both start and end dates.");
+    return;
+  }
+
+  const statusDiv = document.getElementById("downloadStatus");
+  statusDiv.style.display = "block";
+  statusDiv.innerHTML = "Preparing your download... <span id='downloadSpinner'>⏳</span>";
+
+  try {
+    const res = await fetch(`${API}/reports/download/bulk`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ periodType, startDate, endDate }),
+    });
+
+    if (res.status === 404) {
+      const data = await res.json();
+      statusDiv.innerHTML = `<strong>No reports found:</strong> ${data.error}`;
+      return;
+    }
+
+    if (!res.ok) {
+      const data = await res.json();
+      statusDiv.innerHTML = `<strong>Error:</strong> ${data.error || "Download failed"}`;
+      return;
+    }
+
+    const disposition = res.headers.get("Content-Disposition") || `reports-${periodType}.zip`;
+    const match = disposition.match(/filename="?(.+?)"?$/);
+    const filename = match ? match[1] : `reports-${periodType}.zip`;
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    statusDiv.innerHTML = `<strong>Download complete:</strong> ${filename}`;
+  } catch (e) {
+    statusDiv.innerHTML = `<strong>Error:</strong> ${e.message}`;
+    console.error(e);
+  }
+}
+
+document.getElementById("weeklyStart").value = getWeekStart();
+document.getElementById("weeklyEnd").value = getWeekEnd();
+
+const now = new Date();
+const monthPad = String(now.getMonth() + 1).padStart(2, "0");
+document.getElementById("monthlyPicker").value = `${now.getFullYear()}-${monthPad}`;
+
+const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split("T")[0];
+const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split("T")[0];
+document.getElementById("monthlyStart").value = monthStart;
+document.getElementById("monthlyEnd").value = monthEnd;
+
+const yearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate()).toISOString().split("T")[0];
+document.getElementById("yearlyStart").value = yearAgo;
+document.getElementById("yearlyEnd").value = now.toISOString().split("T")[0];
+
+function logout() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("userSociety");
+  localStorage.removeItem("username");
+  localStorage.removeItem("role");
+  window.location.href = "../index.html";
+}
+</script>
+</body>
+</html>

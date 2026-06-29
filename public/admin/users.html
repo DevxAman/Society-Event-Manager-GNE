@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GNDEC – Admin Users</title>
+  <link type="text/css" href="../css/bootstrap.css" rel="stylesheet">
+  <link type="text/css" href="../css/gndec-style.css" rel="stylesheet">
+</head>
+<body>
+<div class="container">
+
+  <div class="header-logo">
+    <img src="../Images/Header.png" alt="Guru Nanak Dev Engineering College, Ludhiana">
+  </div>
+  <div class="accent-line"></div>
+
+  <div id="navbar-placeholder"></div>
+
+  <div class="content-area">
+    <div class="page-heading">User Management</div>
+
+    <div class="filter-bar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <label>Search:</label>
+      <input type="text" id="searchInput" placeholder="Username..." style="width:180px;">
+      <button class="btn btn-primary btn-small" onclick="loadUsers(1)"><i class="icon-search icon-white"></i> Search</button>
+      <button class="btn btn-small" onclick="document.getElementById('searchInput').value='';loadUsers(1)">Clear</button>
+      <button class="btn btn-danger btn-small" onclick="showAddUser()" style="margin-left:auto;"><i class="icon-plus icon-white"></i> Add User</button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-heading">All Registered Users</div>
+      <div class="panel-body" style="padding:0;">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Username</th><th>Society</th><th>Role</th><th>Registered</th><th>Events</th><th>Action</th></tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" style="display:none;padding:30px;text-align:center;color:#888;">No users found.</div>
+      </div>
+    </div>
+
+    <div id="pagination" style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;">
+      <span id="pageInfo"></span>
+      <div>
+        <button class="btn btn-small" id="prevPage" onclick="changePage(-1)">← Previous</button>
+        <button class="btn btn-small" id="nextPage" onclick="changePage(1)">Next →</button>
+      </div>
+    </div>
+
+    <hr style="margin:25px 0;border-color:#ddd;">
+
+    <div class="panel">
+      <div class="panel-heading">Past Users (Deleted accounts with events)</div>
+      <div class="panel-body" style="padding:0;">
+        <div id="pastUsersContent" style="padding:15px;text-align:center;color:#888;">Loading...</div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+<!-- Add User Modal -->
+<div id="addUserModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;">
+  <div style="background:#fff;width:400px;margin:80px auto;padding:20px;border-radius:6px;border:1px solid #ccc;">
+    <div style="font-size:18px;font-weight:600;color:#1a3a5c;margin-bottom:15px;">Add New User</div>
+    <div style="margin-bottom:10px;">
+      <label>Username</label>
+      <input type="text" id="newUsername" style="width:100%;box-sizing:border-box;">
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Password</label>
+      <input type="password" id="newPassword" style="width:100%;box-sizing:border-box;">
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Society</label>
+      <select id="newSociety" style="width:100%;box-sizing:border-box;">
+        <option value="csi">CSI</option>
+        <option value="datascience">Data Science Club</option>
+        <option value="iste">ISTE</option>
+        <option value="ncc">NCC</option>
+        <option value="nss">NSS</option>
+        <option value="sports">Sports Committee</option>
+        <option value="cultural">Cultural Committee</option>
+        <option value="Admin">Admin</option>
+      </select>
+    </div>
+    <div style="margin-bottom:15px;">
+      <label>Role</label>
+      <select id="newRole" style="width:100%;box-sizing:border-box;">
+        <option value="user">User</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+    <div id="addUserError" style="color:#cc0000;display:none;margin-bottom:10px;"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn btn-small" onclick="closeAddUser()">Cancel</button>
+      <button class="btn btn-danger btn-small" onclick="addUser()"><i class="icon-plus icon-white"></i> Create User</button>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript" src="../js/jquery-1.8.2.min.js"></script>
+<script type="text/javascript" src="../js/bootstrap.js"></script>
+<script>
+const API = "/api/admin";
+let token = localStorage.getItem("token");
+let currentPage = 1, totalPages = 1;
+
+const SOCIETY_NAMES = { csi:"CSI", datascience:"Data Science Club", iste:"ISTE", ncc:"NCC", nss:"NSS", sports:"Sports Committee", cultural:"Cultural Committee", Admin:"Admin" };
+
+function checkAuth() {
+  if (!token) { window.location.href = "../index.html"; return; }
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1]));
+    if (payload.role !== "admin") { alert("Admin access required"); window.location.href = "../dashboard.html"; }
+  } catch(e) { window.location.href = "../index.html"; }
+}
+checkAuth();
+
+fetch("../navbar.html")
+  .then(r => r.text())
+  .then(html => {
+    document.getElementById("navbar-placeholder").innerHTML = html;
+    const homeLink = document.getElementById("homeLink");
+    if (homeLink) homeLink.href = "index.html";
+    const ud = document.getElementById("userDisplay");
+    if (ud) ud.textContent = localStorage.getItem("username") || "Admin";
+    const adminItem = document.getElementById("adminNavItem");
+    if (adminItem) adminItem.style.display = "";
+    const createBtn = document.getElementById("createEventNavItem");
+    if (createBtn) createBtn.style.display = "none";
+  });
+
+function showAddUser() {
+  document.getElementById("addUserModal").style.display = "block";
+  document.getElementById("newUsername").value = "";
+  document.getElementById("newPassword").value = "";
+  document.getElementById("newSociety").value = "csi";
+  document.getElementById("newRole").value = "user";
+  document.getElementById("addUserError").style.display = "none";
+}
+
+function closeAddUser() {
+  document.getElementById("addUserModal").style.display = "none";
+}
+
+async function addUser() {
+  const username = document.getElementById("newUsername").value.trim();
+  const password = document.getElementById("newPassword").value;
+  const society = document.getElementById("newSociety").value;
+  const role = document.getElementById("newRole").value;
+  const errorDiv = document.getElementById("addUserError");
+
+  if (!username || !password) {
+    errorDiv.textContent = "Username and password are required";
+    errorDiv.style.display = "block";
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ username, password, society, role }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      errorDiv.textContent = data.error || "Failed to create user";
+      errorDiv.style.display = "block";
+      return;
+    }
+    closeAddUser();
+    loadUsers(1);
+  } catch(e) {
+    errorDiv.textContent = "Connection error";
+    errorDiv.style.display = "block";
+  }
+}
+
+async function deleteUser(userId, username) {
+  if (!confirm(`Delete user "${username}"? This cannot be undone.`)) return;
+  try {
+    const res = await fetch(`${API}/users/${userId}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      const data = await res.json();
+      alert(data.error || "Failed to delete user");
+      return;
+    }
+    loadUsers(currentPage);
+  } catch(e) {
+    alert("Connection error");
+  }
+}
+
+async function loadUsers(page) {
+  currentPage = page;
+  const search = document.getElementById("searchInput").value;
+  const params = new URLSearchParams({ page, limit: 20 });
+  if (search) params.set("search", search);
+
+  try {
+    const res = await fetch(`${API}/users?${params}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (res.status === 401) { window.location.href = "../index.html"; return; }
+    const data = await res.json();
+    totalPages = data.pages;
+
+    const tbody = document.getElementById("usersTableBody");
+    const empty = document.getElementById("emptyState");
+    tbody.innerHTML = "";
+
+    if (!data.users || data.users.length === 0) {
+      empty.style.display = "block";
+      document.getElementById("pagination").style.display = "none";
+      return;
+    }
+    empty.style.display = "none";
+    document.getElementById("pagination").style.display = "flex";
+
+    data.users.forEach(u => {
+      const date = u.createdAt ? new Date(u.createdAt).toLocaleDateString("en-IN") : "-";
+      tbody.innerHTML += `
+        <tr>
+          <td>${u.username}</td>
+          <td>${SOCIETY_NAMES[u.society] || u.society}</td>
+          <td><span class="label ${u.role === 'admin' ? 'label-important' : 'label-info'}">${u.role}</span></td>
+          <td>${date}</td>
+          <td>${u.eventCount}</td>
+          <td>
+            <a href="user-detail.html?id=${u._id}" class="btn-sm-blue">View</a>
+            ${u.role !== 'admin' ? `<button class="btn-sm-green" onclick="deleteUser('${u._id}','${u.username}')" style="border:none;cursor:pointer;">Delete</button>` : ''}
+          </td>
+        </tr>`;
+    });
+
+    document.getElementById("pageInfo").textContent = `Page ${data.page} of ${totalPages} (${data.total} users)`;
+    document.getElementById("prevPage").disabled = currentPage <= 1;
+    document.getElementById("nextPage").disabled = currentPage >= totalPages;
+  } catch(e) { console.error(e); }
+}
+
+function changePage(delta) {
+  const next = currentPage + delta;
+  if (next >= 1 && next <= totalPages) loadUsers(next);
+}
+
+loadUsers(1);
+loadPastUsers();
+
+async function loadPastUsers() {
+  try {
+    const res = await fetch(`${API}/users/past`, { headers: { Authorization: `Bearer ${token}` } });
+    if (res.status === 401) return;
+    const data = await res.json();
+    const container = document.getElementById("pastUsersContent");
+
+    if (!data.pastUsers || data.pastUsers.length === 0) {
+      container.innerHTML = '<div style="color:#888;text-align:center;padding:15px;">No orphan events found.</div>';
+      return;
+    }
+
+    let html = '<table class="data-table"><thead><tr><th>User ID</th><th>Events</th><th>Event Names</th><th>First Event</th><th>Latest Event</th><th>Action</th></tr></thead><tbody>';
+    data.pastUsers.forEach(pu => {
+      const firstDate = pu.firstEventDate ? new Date(pu.firstEventDate).toLocaleDateString("en-IN") : "-";
+      const lastDate = pu.lastEventDate ? new Date(pu.lastEventDate).toLocaleDateString("en-IN") : "-";
+      const names = (pu.eventNames || []).slice(0, 3).join(", ") + ((pu.eventNames || []).length > 3 ? "..." : "");
+      html += `<tr>
+        <td style="font-size:11px;color:#888;">${pu.userId.slice(-8)}</td>
+        <td>${pu.eventCount}</td>
+        <td>${names || "-"}</td>
+        <td>${firstDate}</td>
+        <td>${lastDate}</td>
+        <td><a href="/admin/events.html?search=${encodeURIComponent(pu.userId)}" class="btn-sm-blue">View Events</a></td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  } catch(e) { console.error(e); }
+}
+
+function logout() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("userSociety");
+  localStorage.removeItem("username");
+  localStorage.removeItem("role");
+  window.location.href = "../index.html";
+}
+</script>
+</body>
+</html>

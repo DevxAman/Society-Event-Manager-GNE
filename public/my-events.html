@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GNDEC – My Events</title>
+  <link type="text/css" href="css/bootstrap.css" rel="stylesheet">
+  <link type="text/css" href="css/gndec-style.css" rel="stylesheet">
+  <script type="text/javascript" src="js/jquery-1.8.2.min.js"></script>
+  <script type="text/javascript" src="js/bootstrap.js"></script>
+  <style>
+    .status-badge {
+      display: inline-block;
+      padding: 3px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 3px;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .status-completed { background: #5cb85c; }
+    .status-draft { background: #f0ad4e; }
+    .status-approved { background: #337ab7; }
+    .status-rejected { background: #d9534f; }
+    
+    .action-btns {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-sm-green {
+      display: inline-block;
+      padding: 2px 9px;
+      font-size: 12px;
+      color: #fff;
+      background-color: #5cb85c;
+      border: 1px solid #4cae4c;
+      cursor: pointer;
+      text-decoration: none;
+      border-radius: 3px;
+    }
+    .btn-sm-green:hover { background-color: #449d44; color: #fff; text-decoration: none; }
+    .btn-sm-blue {
+      display: inline-block;
+      padding: 2px 9px;
+      font-size: 12px;
+      color: #fff;
+      background-color: #337ab7;
+      border: 1px solid #2e6da4;
+      cursor: pointer;
+      text-decoration: none;
+      border-radius: 3px;
+    }
+    .btn-sm-blue:hover { background-color: #286090; color: #fff; text-decoration: none; }
+    .btn-sm-red {
+      display: inline-block;
+      padding: 2px 9px;
+      font-size: 12px;
+      color: #fff;
+      background-color: #d9534f;
+      border: 1px solid #d43f3a;
+      cursor: pointer;
+      text-decoration: none;
+      border-radius: 3px;
+    }
+    .btn-sm-red:hover {
+      background-color: #c9302c;
+      color: #fff;
+      text-decoration: none;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    .table-wrap table {
+      min-width: 900px;
+    }
+    .filter-bar {
+      background: #f8f8f8;
+      border: 1px solid #ccc;
+      padding: 12px 15px;
+      margin-bottom: 15px;
+      border-radius: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .filter-bar label {
+      font-weight: 600;
+      margin-right: 3px;
+      font-size: 13px;
+      margin-bottom: 0;
+    }
+    .filter-bar input[type="text"],
+    .filter-bar select {
+      height: 30px;
+      padding: 3px 8px;
+      border: 1px solid #ccc;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      border-radius: 3px;
+    }
+    .filter-bar .search-input {
+      width: 200px;
+    }
+    .filter-bar .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-search {
+      background: #2a7fc1;
+      color: #fff;
+      border: none;
+      padding: 4px 15px;
+      border-radius: 3px;
+      cursor: pointer;
+      height: 30px;
+      white-space: nowrap;
+    }
+    .btn-search:hover {
+      background: #1a5f91;
+    }
+    .btn-filter {
+      background: #2a7fc1;
+      color: #fff;
+      border: none;
+      padding: 4px 15px;
+      border-radius: 3px;
+      cursor: pointer;
+      height: 30px;
+    }
+    .btn-filter:hover {
+      background: #1a5f91;
+    }
+    .btn-reset {
+      background: #ccc;
+      color: #333;
+      border: none;
+      padding: 4px 15px;
+      border-radius: 3px;
+      cursor: pointer;
+      height: 30px;
+    }
+    .btn-reset:hover {
+      background: #aaa;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER IMAGE -->
+  <div class="header-logo">
+    <img src="Images/Header.png" alt="Guru Nanak Dev Engineering College, Ludhiana">
+  </div>
+
+  <!-- RED ACCENT LINE -->
+  <div class="accent-line"></div>
+
+  <!-- NAVBAR COMPONENT -->
+  <div id="navbarContainer"></div>
+
+  <!-- CONTENT -->
+  <div class="content-area">
+
+    <div class="page-heading">My Events</div>
+
+    <!-- Search & Filter Bar -->
+    <div class="filter-bar">
+      <div class="filter-group" style="flex: 1.5;">
+        <label>Search:</label>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search by event name..." style="width: 200px;">
+        <button class="btn-search" onclick="applyFilters()">
+          <i class="icon-search icon-white"></i> Search
+        </button>
+      </div>
+      
+      <button class="btn-filter" onclick="toggleFilterPanel()">
+        <i class="icon-filter icon-white"></i> Filter
+      </button>
+      
+      <button class="btn-reset" onclick="resetFilters()">Reset</button>
+    </div>
+
+    <!-- Advanced Filter Panel -->
+    <div id="filterPanel" style="display: none; background: #f8f8f8; border: 1px solid #ccc; border-top: none; padding: 15px; margin-bottom: 15px; border-radius: 0 0 4px 4px;">
+      <div style="display: flex; flex-wrap: wrap; gap: 20px;">
+        
+        <div style="flex: 1; min-width: 180px;">
+          <label style="font-weight: 700; color: #333; display: block; margin-bottom: 8px; font-size: 14px;">Status</label>
+          <select id="filterStatus" class="form-control" style="width: 100%;">
+            <option value="">All Status</option>
+            <option value="draft">Draft</option>
+            <option value="completed">Completed</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+        
+        <div style="flex: 1; min-width: 180px;">
+          <label style="font-weight: 700; color: #333; display: block; margin-bottom: 8px; font-size: 14px;">Date Range</label>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <div style="flex: 1;">
+              <label style="font-size: 12px; color: #555;">From</label>
+              <input type="date" id="filterDateFrom" class="form-control" style="width: 100%;">
+            </div>
+            <div style="flex: 1;">
+              <label style="font-size: 12px; color: #555;">To</label>
+              <input type="date" id="filterDateTo" class="form-control" style="width: 100%;">
+            </div>
+          </div>
+        </div>
+        
+        <div style="flex: 1; min-width: 120px;">
+          <label style="font-weight: 700; color: #333; display: block; margin-bottom: 8px; font-size: 14px;">Event Type</label>
+          <select id="filterEventType" class="form-control" style="width: 100%;">
+            <option value="">All Types</option>
+            <option value="Technical">Technical</option>
+            <option value="Sports">Sports</option>
+            <option value="Cultural">Cultural</option>
+            <option value="NCC">NCC</option>
+            <option value="NSS">NSS</option>
+          </select>
+        </div>
+        
+      </div>
+      
+      <div style="text-align: right; margin-top: 15px;">
+        <button class="btn-filter" onclick="applyFilters()">Apply Filters</button>
+      </div>
+    </div>
+
+    <!-- Events Table -->
+    <div class="panel">
+      <div class="panel-heading">
+        <i class="icon-list-alt"></i> Event Records
+        <span style="float: right; font-weight: normal; font-size: 12px; color: #666;">
+          <i class="icon-user"></i> Showing events created by you
+        </span>
+      </div>
+      <div class="panel-body" style="padding:0;">
+        <div class="table-wrap">
+          <table class="data-table" id="eventsTable">
+            <thead>
+              <tr>
+                <th style="width:50px;">#</th>
+                <th>Event Name</th>
+                <th>Category</th>
+                <th>Date</th>
+                <th>Venue</th>
+                <th>Society</th>
+                <th>Status</th>
+                <th style="min-width:180px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="eventsTableBody">
+              <tr>
+                <td colspan="8" style="text-align:center; padding:20px; color:#999;">
+                  <i class="icon-spinner icon-spin"></i> Loading your events...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:right; margin-top:12px;">
+      <a href="create-event.html" class="btn btn-primary btn-small">
+        <i class="icon-plus icon-white"></i> Create New Event
+      </a>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+// ===== CONFIGURATION =====
+const societyConfig = {
+  csi: { name: "CSI - GNDEC Chapter", logo: "Images/CSIFINALLOGO (1).png", description: "Since 1965" },
+  datascience: { name: "Data Science Club", logo: "Images/datascience-logo.png", description: "" },
+  iste: { name: "ISTE", logo: "Images/iste-logo.png", description: "" },
+  ncc: { name: "NCC", logo: "Images/ncc-logo.png", description: "" },
+  nss: { name: "NSS", logo: "Images/nss-logo.png", description: "" },
+  sports: { name: "Sports Committee", logo: "Images/sports-logo.png", description: "" },
+  cultural: { name: "Cultural Committee", logo: "Images/cultural-logo.png", description: "" },
+};
+
+function getToken() {
+  return localStorage.getItem("token");
+}
+
+function setSocietyHeader(societyKey) {
+  const config = societyConfig[societyKey];
+  if (config) {
+    const logoImg = document.getElementById("societyLogo");
+    const nameElement = document.getElementById("societyName");
+    if (logoImg) {
+      logoImg.src = config.logo;
+      logoImg.alt = config.name;
+      logoImg.style.display = "inline-block";
+    }
+    if (nameElement) {
+      nameElement.innerHTML = config.name;
+    }
+  }
+}
+
+function updateUserDisplay(societyKey) {
+  const userDisplay = document.getElementById("userDisplay");
+  const societyNames = {
+    csi: "CSI Member",
+    datascience: "Data Science Club",
+    iste: "ISTE Member",
+    ncc: "NCC Cadet",
+    nss: "NSS Volunteer",
+    sports: "Sports Committee",
+    cultural: "Cultural Committee",
+  };
+  if (userDisplay) {
+    const userName = societyNames[societyKey] || societyKey;
+    userDisplay.textContent = userName;
+  }
+}
+
+// Get society from URL
+const urlParams = new URLSearchParams(window.location.search);
+const userSociety = urlParams.get("society") || localStorage.getItem("userSociety") || "csi";
+
+localStorage.setItem("userSociety", userSociety);
+
+setSocietyHeader(userSociety);
+updateUserDisplay(userSociety);
+
+// ===== EVENTS DATA =====
+let myEvents = [];
+let refreshInterval = null;
+
+// ===== LOAD EVENTS =====
+window.addEventListener("DOMContentLoaded", function() {
+  const token = getToken();
+  if (!token) {
+    window.location.href = "index.html";
+    return;
+  }
+  loadMyEvents();
+  startAutoRefresh();
+});
+
+async function loadMyEvents() {
+  const token = getToken();
+  if (!token) {
+    window.location.href = "index.html";
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/events", {
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      }
+    });
+
+    if (response.status === 401) {
+      localStorage.removeItem("token");
+      window.location.href = "index.html";
+      return;
+    }
+
+    const allEvents = await response.json();
+    
+    // Filter events created by the logged-in user only
+    myEvents = allEvents;
+    console.log(`✅ ${myEvents.length} of your events loaded`);
+    
+    renderTable(myEvents);
+  } catch (error) {
+    console.error("Error loading events:", error);
+    const tbody = document.getElementById("eventsTableBody");
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px; color:#c00;">
+      <i class="icon-exclamation-sign"></i> Error loading your events. Please refresh.
+    </td></tr>`;
+  }
+}
+
+// ===== RENDER TABLE =====
+function renderTable(events) {
+  const tbody = document.getElementById("eventsTableBody");
+  
+  if (!events || events.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:30px; color:#999;">
+      <i class="icon-folder-close"></i> No events found.
+      <br><br><a href="create-event.html" style="color:#2a7fc1; font-weight:600;">
+        <i class="icon-plus"></i> Create your first event
+      </a>
+    </td></tr>`;
+    return;
+  }
+
+  let html = "";
+  events.forEach((event, index) => {
+    // Status badge
+    let statusClass = "";
+    let statusLabel = event.status || "Unknown";
+    if (statusLabel === "completed") {
+      statusClass = "status-completed";
+    } else if (statusLabel === "draft") {
+      statusClass = "status-draft";
+    } else if (statusLabel === "approved") {
+      statusClass = "status-approved";
+    } else if (statusLabel === "rejected") {
+      statusClass = "status-rejected";
+    } else {
+      statusClass = "status-draft";
+      statusLabel = "Draft";
+    }
+
+    const statusBadge = `<span class="status-badge ${statusClass}">${statusLabel.charAt(0).toUpperCase() + statusLabel.slice(1)}</span>`;
+
+    const venue = event.withinVenue || event.outsideInstituteName || "-";
+    const date = event.startDate ? new Date(event.startDate).toLocaleDateString() : "-";
+
+    // Action Buttons
+    const editBtn = `<a href="#" onclick="editEvent('${event._id}')" class="btn-sm-blue"><i class="icon-edit"></i> Edit</a>`;
+    
+    let downloadBtn = '';
+    if (event.status === "completed" || event.status === "approved") {
+      downloadBtn = `<a href="#" onclick="downloadReport('${event._id}')" class="btn-sm-green"><i class="icon-download-alt"></i> Report</a>`;
+    } else {
+      downloadBtn = `<span style="color:#999; font-size:11px;">Not available</span>`;
+    }
+
+    const deleteBtn = `<a href="#" onclick="deleteEvent('${event._id}')" class="btn-sm-red"><i class="icon-trash"></i></a>`;
+
+    html += `
+      <tr>
+        <td>${index + 1}</td>
+        <td><strong>${event.eventName || "Untitled Event"}</strong></td>
+        <td>${event.eventSubcategory || "-"}</td>
+        <td>${date}</td>
+        <td>${venue}</td>
+        <td>${event.organizingSociety || "-"}</td>
+        <td>${statusBadge}</td>
+        <td>
+          <div class="action-btns">
+            ${editBtn}
+            ${downloadBtn}
+            ${deleteBtn}
+          </div>
+        </td>
+      </tr>
+    `;
+  });
+
+  tbody.innerHTML = html;
+}
+
+// ===== TOGGLE FILTER PANEL =====
+function toggleFilterPanel() {
+  const panel = document.getElementById("filterPanel");
+  if (panel) {
+    if (panel.style.display === "none" || panel.style.display === "") {
+      panel.style.display = "block";
+    } else {
+      panel.style.display = "none";
+    }
+  }
+}
+
+// ===== APPLY FILTERS =====
+function applyFilters() {
+  const searchTerm = document.getElementById("searchInput").value.toLowerCase().trim();
+  const filterStatus = document.getElementById("filterStatus")?.value || "";
+  const filterDateFrom = document.getElementById("filterDateFrom")?.value || "";
+  const filterDateTo = document.getElementById("filterDateTo")?.value || "";
+  const filterEventType = document.getElementById("filterEventType")?.value || "";
+
+  let filtered = myEvents;
+
+  // Search by name
+  if (searchTerm) {
+    filtered = filtered.filter(e => e.eventName && e.eventName.toLowerCase().includes(searchTerm));
+  }
+
+  // Filter by status
+  if (filterStatus) {
+    filtered = filtered.filter(e => e.status === filterStatus);
+  }
+
+  // Filter by event type (subcategory)
+  if (filterEventType) {
+    filtered = filtered.filter(e => {
+      const type = e.eventSubcategory || "";
+      return type.toLowerCase().includes(filterEventType.toLowerCase());
+    });
+  }
+
+  // Filter by date range
+  if (filterDateFrom) {
+    const fromDate = new Date(filterDateFrom);
+    filtered = filtered.filter(e => {
+      if (!e.startDate) return false;
+      const eventDate = new Date(e.startDate);
+      return eventDate >= fromDate;
+    });
+  }
+  
+  if (filterDateTo) {
+    const toDate = new Date(filterDateTo);
+    toDate.setHours(23, 59, 59);
+    filtered = filtered.filter(e => {
+      if (!e.startDate) return false;
+      const eventDate = new Date(e.startDate);
+      return eventDate <= toDate;
+    });
+  }
+
+  renderTable(filtered);
+  
+  // Close filter panel after applying
+  const panel = document.getElementById("filterPanel");
+  if (panel) panel.style.display = "none";
+}
+
+// ===== RESET FILTERS =====
+function resetFilters() {
+  document.getElementById("searchInput").value = "";
+  
+  const status = document.getElementById("filterStatus");
+  const dateFrom = document.getElementById("filterDateFrom");
+  const dateTo = document.getElementById("filterDateTo");
+  const eventType = document.getElementById("filterEventType");
+  
+  if (status) status.value = "";
+  if (dateFrom) dateFrom.value = "";
+  if (dateTo) dateTo.value = "";
+  if (eventType) eventType.value = "";
+  
+  const panel = document.getElementById("filterPanel");
+  if (panel) panel.style.display = "none";
+  
+  renderTable(myEvents);
+}
+
+// ===== ACTIONS =====
+
+// Edit Event
+function editEvent(eventId) {
+  console.log("Edit Event:", eventId);
+  localStorage.removeItem("viewReportId");
+  localStorage.setItem("eventDraftId", eventId);
+  window.location.href = "/create-event.html";
+}
+
+// Delete Event
+async function deleteEvent(eventId) {
+  const event = myEvents.find(e => e._id === eventId);
+  const eventName = event?.eventName || "this event";
+  
+  if (!confirm(`⚠️ Are you sure you want to delete "${eventName}"?\n\nThis action cannot be undone!`)) {
+    return;
+  }
+
+  const token = getToken();
+  if (!token) {
+    alert("Please login first");
+    window.location.href = "index.html";
+    return;
+  }
+
+  try {
+    const response = await fetch(`/api/events/${eventId}`, {
+      method: "DELETE",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      }
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      alert(error.error || "Delete failed");
+      return;
+    }
+
+    alert(`✅ "${eventName}" deleted successfully!`);
+    loadMyEvents();
+    
+  } catch (error) {
+    console.error("Delete error:", error);
+    alert("❌ Error deleting event. Please try again.");
+  }
+}
+
+// Download Report
+async function downloadReport(eventId) {
+  console.log("Download Report:", eventId);
+  const token = getToken();
+  
+  if (!token) {
+    alert("Please login first");
+    window.location.href = "index.html";
+    return;
+  }
+
+  try {
+    const response = await fetch(`/api/reports/event/${eventId}/download`, {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${token}`
+      }
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      alert(error.error || "Download failed");
+      return;
+    }
+
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    
+    const event = myEvents.find(e => e._id === eventId);
+    const fileName = (event?.eventName || "event-report").replace(/[^a-zA-Z0-9_-]/g, "_");
+    a.download = `${fileName}-report.pdf`;
+    
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error("Download error:", error);
+    alert("Error downloading report. Please try again.");
+  }
+}
+
+// ===== AUTO-REFRESH =====
+function startAutoRefresh() {
+  if (refreshInterval) clearInterval(refreshInterval);
+  
+  refreshInterval = setInterval(() => {
+    if (!document.hidden) {
+      loadMyEvents();
+    }
+  }, 30000);
+}
+
+// Refresh when tab becomes visible
+document.addEventListener("visibilitychange", function() {
+  if (!document.hidden) {
+    loadMyEvents();
+    console.log("🔄 Tab visible - events refreshed");
+  }
+});
+
+// Cleanup
+window.addEventListener("beforeunload", function() {
+  if (refreshInterval) {
+    clearInterval(refreshInterval);
+    refreshInterval = null;
+  }
+});
+
+// ===== SEARCH ON ENTER =====
+document.addEventListener("DOMContentLoaded", function() {
+  const searchInput = document.getElementById("searchInput");
+  if (searchInput) {
+    searchInput.addEventListener("keyup", function(e) {
+      if (e.key === "Enter") {
+        applyFilters();
+      }
+    });
+  }
+});
+
+// ===== LOGOUT =====
+function logout() {
+  if (confirm("Are you sure you want to logout?")) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("userSociety");
+    localStorage.removeItem("username");
+    localStorage.removeItem("viewReportId");
+    localStorage.removeItem("eventDraftId");
+    window.location.href = "index.html";
+  }
+}
+</script>
+
+<script>
+  $(function() {
+    $("#navbarContainer").load("navbar.html", function() {
+      const userSociety = localStorage.getItem("userSociety") || "csi";
+      const societyNames = {
+        csi: "CSI Member",
+        datascience: "Data Science Club",
+        iste: "ISTE Member",
+        ncc: "NCC Cadet",
+        nss: "NSS Volunteer",
+        sports: "Sports Committee",
+        cultural: "Cultural Committee",
+      };
+      const userDisplay = document.getElementById("userDisplay");
+      if (userDisplay) {
+        userDisplay.textContent = societyNames[userSociety] || userSociety;
+      }
+      
+      const societyConfig = {
+        csi: { logo: "Images/CSIFINALLOGO (1).png", name: "CSI - GNDEC Chapter" },
+        datascience: { logo: "Images/datascience-logo.png", name: "Data Science Club" },
+        iste: { logo: "Images/iste-logo.png", name: "ISTE" },
+        ncc: { logo: "Images/ncc-logo.png", name: "NCC" },
+        nss: { logo: "Images/nss-logo.png", name: "NSS" },
+        sports: { logo: "Images/sports-logo.png", name: "Sports Committee" },
+        cultural: { logo: "Images/cultural-logo.png", name: "Cultural Committee" },
+      };
+      
+      const config = societyConfig[userSociety];
+      if (config) {
+        const logoImg = document.getElementById("societyLogo");
+        const nameElement = document.getElementById("societyName");
+        if (logoImg) logoImg.src = config.logo;
+        if (nameElement) nameElement.innerHTML = config.name;
+      }
+    });
+  });
+</script>
+</body>
+</html>

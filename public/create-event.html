@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GNDEC – Create Event</title>
+  <link type="text/css" href="css/bootstrap.css" rel="stylesheet">
+  <link type="text/css" href="css/gndec-style.css" rel="stylesheet">
+  <script type="text/javascript" src="js/jquery-1.8.2.min.js"></script>
+  <script type="text/javascript" src="js/bootstrap.js"></script>
+  <style>
+    /* ===== AUTO-SAVE INDICATOR STYLES ===== */
+    #saveIndicator {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #fff;
+      padding: 10px 18px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #666;
+      z-index: 9999;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      display: none;
+      transition: all 0.3s ease;
+    }
+    #saveIndicator.success {
+      border-left: 4px solid #5cb85c;
+    }
+    #saveIndicator.warning {
+      border-left: 4px solid #f0ad4e;
+    }
+    #saveIndicator .save-status {
+      font-weight: 500;
+    }
+    #saveIndicator .save-time {
+      font-size: 11px;
+      color: #999;
+      margin-left: 10px;
+    }
+    #saveIndicator .save-icon {
+      margin-right: 8px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header-logo">
+    <img src="Images/Header.png" alt="Guru Nanak Dev Engineering College, Ludhiana">
+  </div>
+  <div class="accent-line"></div>
+
+  <!-- NAVBAR COMPONENT -->
+  <div id="navbarContainer"></div>
+  
+  <div class="page-heading">
+    Create New Event
+  </div>
+
+  <div class="panel">
+    <div class="panel-heading">
+      Event Creation Panel
+    </div>
+    <div class="panel-body">
+
+      <!-- STEP 1: SOCIETY SELECTION CARDS -->
+<div id="step1Cards" class="step-container" style="display: none;">
+  <!-- Empty - we'll skip this step -->
+</div>
+
+      <!-- STEP 2: DYNAMIC EVENT FORM -->
+      <div id="step2Form" class="step-container" style="display: none;">
+        <h4>Event Details</h4>
+        
+        <form id="eventForm" onsubmit="return false;">
+          <!-- Basic Information Section -->
+          <div class="form-section">
+            <h5>Basic Information</h5>
+            
+            <div class="form-group">
+              <label>Event Name *</label>
+              <input type="text" id="eventName" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+              <label>Event Description *</label>
+              <textarea id="eventDescription" class="form-control" rows="4" required></textarea>
+            </div>
+            
+            <div class="form-group">
+              <label>Event Location Type *</label>
+              <select id="locationType" class="form-control" onchange="toggleLocationFields()" required>
+                <option value="">Select</option>
+                <option value="within">Within Institute (Campus)</option>
+                <option value="outside">Outside Institute (Off-Campus)</option>
+              </select>
+            </div>
+
+            <div id="withinVenueDiv">
+              <div class="form-group">
+                <label>Venue *</label>
+                <input type="text" id="venue" class="form-control" placeholder="e.g., Seminar Hall, Main Auditorium" required>
+              </div>
+            </div>
+
+            <div id="outsideVenueDiv" style="display: none;">
+              <div class="form-group">
+                <label>Institute / Organization Name *</label>
+                <input type="text" id="outsideInstituteName" class="form-control" required>
+              </div>
+              
+              <div class="form-group">
+                <label>Pincode *</label>
+                <input type="text" id="outsidePincode" class="form-control" maxlength="6" onblur="fetchLocationByPincode()" required>
+              </div>
+              
+              <div class="form-group">
+                <label style="display: flex; align-items: center; gap: 10px;">
+                  <input type="checkbox" id="manualLocation" onchange="toggleLocationMode()">
+                  <span>Enter location manually</span>
+                </label>
+              </div>
+              
+              <div id="apiLocationMode">
+                <div class="form-group">
+                  <label>District *</label>
+                  <input type="text" id="outsideDistrict" class="form-control" readonly required>
+                </div>
+                <div class="form-group">
+                  <label>State *</label>
+                  <input type="text" id="outsideState" class="form-control" readonly required>
+                </div>
+              </div>
+              
+              <div id="manualLocationMode" style="display: none;">
+                <div class="form-group">
+                  <label>City *</label>
+                  <input type="text" id="manualCity" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label>District *</label>
+                  <input type="text" id="manualDistrict" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label>State *</label>
+                  <input type="text" id="manualState" class="form-control" required>
+                </div>
+              </div>
+              
+              <input type="hidden" id="outsideDistrictHidden">
+              <input type="hidden" id="outsideStateHidden">
+            </div>
+
+            <div class="row">
+              <div class="span3">
+                <div class="form-group">
+                  <label>Start Date *</label>
+                  <input type="date" id="startDate" class="form-control" required>
+                </div>
+              </div>
+              <div class="span3">
+                <div class="form-group">
+                  <label>End Date *</label>
+                  <input type="date" id="endDate" class="form-control" required>
+                </div>
+              </div>
+              <div class="span3">
+                <div class="form-group">
+                  <label>Start Time *</label>
+                  <input type="time" id="startTime" class="form-control" required>
+                </div>
+              </div>
+              <div class="span3">
+                <div class="form-group">
+                  <label>End Time *</label>
+                  <input type="time" id="endTime" class="form-control" required>
+                </div>
+              </div>
+            </div>
+            
+            <div class="row">
+              <div class="span6">
+                <div class="form-group">
+                  <label>Mode *</label>
+                  <select id="eventMode" class="form-control" required>
+                    <option value="">Select Mode</option>
+                    <option value="Offline">Offline</option>
+                    <option value="Online">Online</option>
+                    <option value="Hybrid">Hybrid</option>
+                  </select>
+                </div>
+              </div>
+              <div class="span6">
+                <div class="form-group">
+                  <label>Event Coordinator Name *</label>
+                  <input type="text" id="coordinatorName" class="form-control" required>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Expert / Guest Details Section -->
+          <div class="form-section">
+            <h5>Expert / Guest Details</h5>
+            
+            <div class="form-group">
+              <label>Were there any Experts/Guests at the event? *</label>
+              <select id="hasExperts" class="form-control" onchange="toggleExpertFields()" required>
+                <option value="">Select</option>
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
+            
+            <div id="expertCountDiv" style="display:none;">
+              <div class="form-group">
+                <label>How many Experts/Guests attended?</label>
+                <input type="number" id="expertCount" class="form-control" min="1" max="10" value="1" onchange="generateExpertFields()">
+              </div>
+            </div>
+            
+            <div id="expertsContainer"></div>
+          </div>
+
+          <!-- Event Classification Section -->
+          <div class="form-section">
+            <h5>Event Classification</h5>
+            <div class="row">
+              <div class="span6">
+                <div class="form-group">
+                  <label>Event Level *</label>
+                  <select id="eventLevel" class="form-control" required>
+                    <option value="">Select Level</option>
+                    <option value="Department Level">Department Level</option>
+                    <option value="College Level">College Level</option>
+                    <option value="Inter College">Inter College</option>
+                    <option value="Zonal Level">Zonal Level</option>
+                    <option value="District Level">District Level</option>
+                    <option value="State Level">State Level</option>
+                    <option value="National Level">National Level</option>
+                    <option value="International Level">International Level</option>
+                  </select>
+                </div>
+              </div>
+              <div class="span6">
+                <div class="form-group">
+                  <label>Event Type *</label>
+                  <select id="eventSubcategory" class="form-control" required>
+                    <option value="">Select Event Type</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Participation Section -->
+          <div class="form-section">
+            <h5>Participation Summary</h5>
+            
+            <div class="form-group">
+              <label>Total Participants *</label>
+              <input type="number" id="totalParticipants" class="form-control" value="0" required>
+            </div>
+            
+            <div class="form-group">
+              <label>Participant Level *</label>
+              <select id="participantLevel" class="form-control" required>
+                <option value="">Select Level</option>
+                <option value="UG">UG (Undergraduate)</option>
+                <option value="PG">PG (Postgraduate)</option>
+                <option value="Both">Both UG & PG</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label>Were there any External Participants? *</label>
+              <select id="hasExternal" class="form-control" onchange="toggleParticipantFields()" required>
+                <option value="">Select</option>
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
+            
+            <div id="generalParticipantDiv" style="display: none;">
+              <div class="form-group">
+                <label>Participant Description</label>
+                <textarea id="participantDescription" class="form-control" rows="2" placeholder="e.g., Students from various departments, background details..."></textarea>
+              </div>
+            </div>
+            
+            <div id="externalDetailsDiv" style="display: none;">
+              <div class="form-group">
+                <label>Number of External Participants</label>
+                <input type="number" id="externalParticipants" class="form-control" value="0">
+              </div>
+              <div class="form-group">
+                <label>External Participants Description</label>
+                <textarea id="externalDescription" class="form-control" rows="2" placeholder="e.g., Students from IIT Delhi, NIT, etc..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Results Section -->
+          <div class="form-section">
+            <h5>Results & Achievements</h5>
+            
+            <div class="form-group">
+              <label>Event Type *</label>
+              <select id="eventType" class="form-control" onchange="toggleResultsFields()" required>
+                <option value="">Select</option>
+                <option value="Non-Competitive">Non-Competitive</option>
+                <option value="Competitive">Competitive</option>
+              </select>
+            </div>
+            
+            <div id="competitiveSection" style="display: none;">
+              <div class="form-group">
+                <label>Participation Type *</label>
+                <select id="participationType" class="form-control" onchange="toggleParticipationType()" required>
+                  <option value="">Select</option>
+                  <option value="Individual">Individual</option>
+                  <option value="Team">Team</option>
+                </select>
+              </div>
+              
+              <div id="individualParticipation" style="display: none;">
+                <div class="form-group">
+                  <label>Number of positions to enter?</label>
+                  <input type="number" id="positionCount" class="form-control" min="1" max="20" value="1" onchange="generatePositionWinners()">
+                </div>
+                <div id="positionsContainer"></div>
+              </div>
+              
+              <div id="teamParticipation" style="display: none;">
+                <div class="form-group">
+                  <label>Number of positions to enter?</label>
+                  <input type="number" id="teamPositionCount" class="form-control" min="1" max="20" value="1" onchange="generateTeamPositions()">
+                </div>
+                <div id="teamPositionsContainer"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Event Remarks Section -->
+          <div class="form-section">
+            <h5>Event Remarks (Optional)</h5>
+            <div class="form-group">
+              <label>Additional Remarks / Notes</label>
+              <textarea id="eventRemarks" class="form-control" rows="2" placeholder="Any additional remarks, observations, or special notes about the event..."></textarea>
+            </div>
+          </div>
+
+          <!-- Uploads Section -->
+          <div class="form-section">
+            <h5>Uploads</h5>
+            <div class="form-group">
+              <label>Poster / Brochure</label>
+              <input type="file" id="poster" class="form-control" accept="image/*,.pdf">
+            </div>
+            <div class="form-group">
+              <label>Event Photos</label>
+              <input type="file" id="eventPhotos" class="form-control" accept="image/*" multiple>
+            </div>
+          </div>
+
+<!-- BUTTONS - Step 2 -->
+<div style="text-align:right; margin-top:20px; display: flex; gap: 10px; justify-content: flex-end;">
+  <button type="button" class="btn btn-warning" onclick="window.validateAndSaveDraft()">
+    <i class="icon-file"></i> Save as Draft
+  </button>
+  <button type="button" class="btn btn-primary" onclick="window.validateAndPreview()">
+    <i class="icon-eye-open"></i> Preview & Submit
+  </button>
+</div>
+        </form>
+      </div>
+
+      <!-- STEP 3: PREVIEW PAGE -->
+      <div id="step3Preview" class="step-container" style="display: none;">
+        <h4>Event Report Preview</h4>
+        <div id="reportPreview" class="report-preview" style="border:1px solid #ccc; padding:20px; margin-bottom:20px;"></div>
+        <div style="text-align:right;">
+          <button type="button" class="btn btn-default" onclick="goBackToForm()">← Edit</button>
+          <button type="button" class="btn btn-warning" onclick="validateAndSaveDraft()" style="margin-right:10px;">
+            <i class="icon-file"></i> Save as Draft
+          </button>
+          <button type="button" class="btn btn-success" id="submitBtn" onclick="validateAndSubmit()">
+            <i class="icon-ok-circle icon-white"></i> Confirm & Submit
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== AUTO-SAVE INDICATOR ===== -->
+  <div id="saveIndicator">
+    <span class="save-icon">💾</span>
+    <span class="save-status" id="saveStatus">Auto-saved</span>
+    <span class="save-time" id="saveTime"></span>
+  </div>
+
+</div>
+
+<script src="./js/create-event.js"></script>
+<script>
+  $(function() {
+    $("#navbarContainer").load("navbar.html", function() {
+      const userSociety = localStorage.getItem("userSociety") || "csi";
+      const societyNames = {
+        csi: "CSI Member",
+        datascience: "Data Science Club",
+        iste: "ISTE Member",
+        ncc: "NCC Cadet",
+        nss: "NSS Volunteer",
+        sports: "Sports Committee",
+        cultural: "Cultural Committee",
+      };
+      const userDisplay = document.getElementById("userDisplay");
+      if (userDisplay) {
+        userDisplay.textContent = societyNames[userSociety] || userSociety;
+      }
+      
+      const societyConfig = {
+        csi: { logo: "Images/CSIFINALLOGO (1).png", name: "CSI - GNDEC Chapter" },
+        datascience: { logo: "Images/datascience-logo.png", name: "Data Science Club" },
+        iste: { logo: "Images/iste-logo.png", name: "ISTE" },
+        ncc: { logo: "Images/ncc-logo.png", name: "NCC" },
+        nss: { logo: "Images/nss-logo.png", name: "NSS" },
+        sports: { logo: "Images/sports-logo.png", name: "Sports Committee" },
+        cultural: { logo: "Images/cultural-logo.png", name: "Cultural Committee" },
+      };
+      
+      const config = societyConfig[userSociety];
+      if (config) {
+        const logoImg = document.getElementById("societyLogo");
+        const nameElement = document.getElementById("societyName");
+        if (logoImg) logoImg.src = config.logo;
+        if (nameElement) nameElement.innerHTML = config.name;
+      }
+    });
+  });
+  
+  function logout() {
+    if (confirm("Are you sure you want to logout?")) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("userSociety");
+      localStorage.removeItem("username");
+      localStorage.removeItem("viewReportId");
+      localStorage.removeItem("eventDraftId");
+      window.location.href = "index.html";
+    }
+  }
+
+  // ===== VALIDATION FUNCTIONS (These call the JS functions) =====
+  function validateAndPreview() {
+    if (window.validateRequiredFields) {
+      if (window.validateRequiredFields()) {
+        window.previewEvent();
+      }
+    }
+  }
+
+  function validateAndSubmit() {
+    if (window.validateRequiredFields) {
+      if (window.validateRequiredFields()) {
+        window.submitEvent();
+      }
+    }
+  }
+
+  function validateAndSaveDraft() {
+    const eventName = document.getElementById("eventName")?.value;
+    if (!eventName || eventName.trim() === '') {
+      alert("⚠️ Please enter at least the Event Name before saving as draft.");
+      document.getElementById("eventName").focus();
+      document.getElementById("eventName").style.borderColor = '#d9534f';
+      return;
+    }
+    
+    const society = document.getElementById("selectedSocietyHidden")?.value;
+    if (!society) {
+      alert("⚠️ Please select a society first.");
+      return;
+    }
+    
+    if (window.saveDraft) {
+      window.saveDraft();
+    }
+  }
+
+  // Clear red border on focus
+  document.addEventListener('focusin', function(e) {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) {
+      e.target.style.borderColor = '';
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GNDEC – Admin Dashboard</title>
+  <link type="text/css" href="../css/bootstrap.css" rel="stylesheet">
+  <link type="text/css" href="../css/gndec-style.css" rel="stylesheet">
+</head>
+<body>
+<div class="container">
+
+  <div class="header-logo">
+    <img src="../Images/Header.png" alt="Guru Nanak Dev Engineering College, Ludhiana">
+  </div>
+  <div class="accent-line"></div>
+
+  <div id="navbar-placeholder"></div>
+
+  <div class="content-area">
+    <div class="page-heading">Admin Dashboard</div>
+
+    <div id="analyticsCards" class="stat-boxes">
+      <div class="stat-box">
+        <div class="stat-box-label">Total Users</div>
+        <div class="stat-box-value" id="statUsers">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-label">Total Events</div>
+        <div class="stat-box-value" id="statEvents">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-label">Reports Generated</div>
+        <div class="stat-box-value" id="statReports">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-label">Reports This Month</div>
+        <div class="stat-box-value" id="statReportsMonth">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-label">Reports This Year</div>
+        <div class="stat-box-value" id="statReportsYear">—</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:15px;flex-wrap:wrap;margin-top:20px;">
+      <a href="/admin/users.html" class="btn btn-danger" style="padding:15px 30px;font-size:16px;flex:1;text-align:center;">
+        <i class="icon-user icon-white"></i> Manage Users
+      </a>
+      <a href="/admin/events.html" class="btn btn-danger" style="padding:15px 30px;font-size:16px;flex:1;text-align:center;">
+        <i class="icon-file icon-white"></i> All Events
+      </a>
+      <a href="/admin/reports.html" class="btn btn-danger" style="padding:15px 30px;font-size:16px;flex:1;text-align:center;">
+        <i class="icon-download icon-white"></i> Reports & Bulk Download
+      </a>
+    </div>
+  </div>
+
+</div>
+<script type="text/javascript" src="../js/jquery-1.8.2.min.js"></script>
+<script type="text/javascript" src="../js/bootstrap.js"></script>
+<script>
+const API = "/api/admin";
+let token = localStorage.getItem("token");
+
+function checkAuth() {
+  if (!token) { window.location.href = "../index.html"; return; }
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1]));
+    if (payload.role !== "admin") { alert("Admin access required"); window.location.href = "../dashboard.html"; }
+  } catch(e) { window.location.href = "../index.html"; }
+}
+checkAuth();
+
+fetch("../navbar.html")
+  .then(r => r.text())
+  .then(html => {
+    document.getElementById("navbar-placeholder").innerHTML = html;
+    const homeLink = document.getElementById("homeLink");
+    if (homeLink) homeLink.href = "index.html";
+    const ud = document.getElementById("userDisplay");
+    if (ud) ud.textContent = localStorage.getItem("username") || "Admin";
+    const adminItem = document.getElementById("adminNavItem");
+    if (adminItem) adminItem.style.display = "";
+    const createBtn = document.getElementById("createEventNavItem");
+    if (createBtn) createBtn.style.display = "none";
+  });
+
+async function loadAnalytics() {
+  try {
+    const res = await fetch(`${API}/analytics`, { headers: { Authorization: `Bearer ${token}` } });
+    if (res.status === 401) { window.location.href = "../index.html"; return; }
+    const data = await res.json();
+    document.getElementById("statUsers").textContent = data.totalUsers;
+    document.getElementById("statEvents").textContent = data.totalEvents;
+    document.getElementById("statReports").textContent = data.totalReports;
+    document.getElementById("statReportsMonth").textContent = data.reportsThisMonth;
+    document.getElementById("statReportsYear").textContent = data.reportsThisYear;
+  } catch(e) { console.error(e); }
+}
+loadAnalytics();
+
+function logout() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("userSociety");
+  localStorage.removeItem("username");
+  localStorage.removeItem("role");
+  window.location.href = "../index.html";
+}
+</script>
+</body>
+</html>

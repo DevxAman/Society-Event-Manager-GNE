@@ -1,0 +1,184 @@
+<!-- SOCIETY LOGO & NAME - COMPACT -->
+<div id="societyHeader" class="society-header" style="display: flex; align-items: center; justify-content: flex-start; padding: 8px 20px; background-color: #f0f0f0; border-bottom: 2px solid #2a7fc1;">
+  <img id="societyLogo" src="" alt="Society Logo" style="height: 35px; width: auto; margin-right: 12px;">
+  <span id="societyName" style="font-size: 16px; font-weight: 600; color: #2a7fc1;"></span>
+</div>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div class="navbar-inner">
+    <div class="container-fluid">
+
+      <a class="brand" href="/dashboard.html" name="top" id="homeLink">Home</a>
+
+      <!-- Control Panel -->
+      <div class="btn-group pull-left">
+        <a class="btn dropdown-toggle" data-toggle="dropdown" href="#">
+          <i class="icon-folder-close"></i> Control Panel <span class="caret"></span>
+        </a>
+        <ul class="dropdown-menu">
+          <li>
+            <a href="my-events.html" class="btn btn-danger" style="border-radius:0; text-align:left; padding:6px 12px; width:100%;">
+              <i class="icon-file icon-white"></i> My Events
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <ul class="nav"><li class="divider-vertical"></li></ul>
+
+      <!-- Admin Panel (only visible for admin users) -->
+      <div class="btn-group pull-left" id="adminNavItem" style="display:none;">
+        <a class="btn dropdown-toggle" data-toggle="dropdown" href="#">
+          <i class="icon-wrench"></i> Admin <span class="caret"></span>
+        </a>
+        <ul class="dropdown-menu">
+          <li>
+            <a href="/admin/index.html" class="btn btn-danger" style="border-radius:0; text-align:left; padding:6px 12px; width:100%;">
+              <i class="icon-dashboard icon-white"></i> Dashboard
+            </a>
+          </li>
+          <li>
+            <a href="/admin/users.html" class="btn btn-danger" style="border-radius:0; text-align:left; padding:6px 12px; width:100%;">
+              <i class="icon-user icon-white"></i> Users
+            </a>
+          </li>
+          <li>
+            <a href="/admin/events.html" class="btn btn-danger" style="border-radius:0; text-align:left; padding:6px 12px; width:100%;">
+              <i class="icon-file icon-white"></i> All Events
+            </a>
+          </li>
+          <li>
+            <a href="/admin/reports.html" class="btn btn-danger" style="border-radius:0; text-align:left; padding:6px 12px; width:100%;">
+              <i class="icon-download icon-white"></i> Bulk Download
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <ul class="nav"><li class="divider-vertical"></li></ul>
+
+      <!-- Reports -->
+      <div class="btn-group pull-left">
+        <a class="btn dropdown-toggle" data-toggle="dropdown" href="#">
+          <i class="icon-folder-close"></i> Reports <span class="caret"></span>
+        </a>
+        <ul class="dropdown-menu">
+          <li>
+            <a href="#" class="btn btn-danger" style="border-radius:0; text-align:left; padding:6px 12px; width:100%;">
+              <i class="icon-file icon-white"></i> Event Summary Report
+            </a>
+          </li>
+          <li>
+            <a href="#" class="btn btn-danger" style="border-radius:0; text-align:left; padding:6px 12px; width:100%;">
+              <i class="icon-file icon-white"></i> Participation Report
+            </a>
+          </li>
+          <li>
+            <a href="#" class="btn btn-danger" style="border-radius:0; text-align:left; padding:6px 12px; width:100%;">
+              <i class="icon-file icon-white"></i> Export to Excel
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- CREATE NEW EVENT BUTTON (hidden on admin pages) -->
+      <div class="btn-group pull-left" id="createEventNavItem" style="margin-left: 10px;">
+        <a href="create-event.html" class="btn btn-danger" style="border-radius:3px; padding:6px 15px; font-weight:600;">
+          <i class="icon-plus icon-white"></i> Create New Event
+        </a>
+      </div>
+
+      <!-- User -->
+      <div class="btn-group pull-right">
+        <a class="btn dropdown-toggle" data-toggle="dropdown" href="#">
+          <i class="icon-user"></i> <span id="userDisplay">User</span> <span class="caret"></span>
+        </a>
+        <ul class="dropdown-menu">
+          <li>
+            <a href="#" onclick="logout()" class="btn btn-danger" style="border-radius:0; text-align:left; padding:6px 12px; width:100%;">
+              <i class="icon-off icon-white"></i> Logout
+            </a>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOGO LOADING SCRIPT ===== -->
+<script>
+(function() {
+  // Get society from localStorage
+  const userSociety = localStorage.getItem("userSociety") || "csi";
+  
+  // Society configuration - ⚠️ Make sure the file names match exactly
+  const societyConfig = {
+    csi: { logo: "Images/CSIFINALLOGO (1).png", name: "CSI - GNDEC Chapter" },
+    datascience: { logo: "Images/datascience-logo.png", name: "Data Science Club" },
+    iste: { logo: "Images/iste-logo.png", name: "ISTE" },
+    ncc: { logo: "Images/ncc-logo.png", name: "NCC" },
+    nss: { logo: "Images/nss-logo.png", name: "NSS" },
+    sports: { logo: "Images/sports-logo.png", name: "Sports Committee" },
+    cultural: { logo: "Images/cultural-logo.png", name: "Cultural Committee" },
+  };
+  
+  const config = societyConfig[userSociety];
+  
+  // Debug: Check if config exists
+  console.log("🔍 Society:", userSociety);
+  console.log("🔍 Config:", config);
+  
+  if (config) {
+    const logoImg = document.getElementById("societyLogo");
+    const nameElement = document.getElementById("societyName");
+    
+    if (logoImg) {
+      // Set the logo source
+      logoImg.src = config.logo;
+      logoImg.alt = config.name + " Logo";
+      
+      // Handle image load error
+      logoImg.onerror = function() {
+        console.warn("⚠️ Logo not found:", config.logo);
+        // Create fallback with initials
+        this.style.display = "none";
+        // Show text instead
+        if (nameElement) {
+          nameElement.innerHTML = config.name;
+          nameElement.style.fontSize = "16px";
+          nameElement.style.fontWeight = "600";
+          nameElement.style.color = "#2a7fc1";
+        }
+      };
+      
+      logoImg.onload = function() {
+        console.log("✅ Logo loaded:", config.logo);
+        this.style.display = "inline-block";
+      };
+    }
+    
+    if (nameElement && logoImg) {
+      // Also set name if logo fails
+      setTimeout(function() {
+        if (logoImg.style.display === "none" || !logoImg.src) {
+          nameElement.innerHTML = config.name;
+        }
+      }, 1000);
+    }
+  }
+})();
+
+// ===== LOGOUT FUNCTION =====
+function logout() {
+  if (confirm("Are you sure you want to logout?")) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("userSociety");
+    localStorage.removeItem("username");
+    localStorage.removeItem("viewReportId");
+    localStorage.removeItem("eventDraftId");
+    window.location.href = "index.html";
+  }
+}
+</script>

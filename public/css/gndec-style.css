@@ -1,0 +1,784 @@
+/* ============================================================
+   GNDEC Portal – Custom styles ONLY
+   Bootstrap 2.3.2 handles navbar, buttons, dropdowns, grid.
+   This file adds: header, page layout, login, tables, forms.
+   ============================================================ */
+
+/* ── BASE ──────────────────────────────────────── */
+body {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.42857;
+  color: #333;
+  background-color: #fff;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── PAGE WRAPPER (centered, ~960-980px like real site) ── */
+.page-wrapper {
+  max-width: 980px;
+  margin: 0 auto;
+  background: #fff;
+}
+
+/* Needed because Bootstrap 2 .container is fixed-width */
+/* We override container to be our page wrapper */
+.container {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0;
+  width: auto;
+}
+
+/* ── HEADER IMAGE ──────────────────────────────── */
+.header-logo {
+  display: block;
+  line-height: 0;
+  width: 100%;
+}
+.header-logo img {
+  width: 100%;
+  display: block;
+}
+
+/* ── RED ACCENT LINE ───────────────────────────── */
+/* The 3px dark red line between header image and navbar */
+.accent-line {
+  height: 3px;
+  background-color: #cc0000;
+  width: 100%;
+}
+
+/* ── NAVBAR OVERRIDES (Bootstrap 2 base + our tweaks) ── */
+/*
+  Real site: light gray gradient navbar, NOT dark.
+  Bootstrap 2 default navbar IS light gray — so we just keep it.
+  We only need to remove border-radius and fix padding.
+*/
+.navbar {
+  margin-bottom: 0;
+  border-radius: 0;
+  -webkit-border-radius: 0;
+}
+.navbar-inner {
+  border-radius: 0;
+  -webkit-border-radius: 0;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+.navbar .brand {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  font-size: 13px;
+  color: #777;
+}
+.navbar .brand:hover { color: #333; }
+
+/* Navbar btn-group items — plain style matching real site */
+.navbar .btn-group > .btn.dropdown-toggle {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+  -webkit-box-shadow: none;
+  padding: 9px 10px;
+  font-size: 13px;
+  color: #555;
+  text-shadow: none;
+}
+.navbar .btn-group > .btn.dropdown-toggle:hover,
+.navbar .btn-group > .btn.dropdown-toggle:focus {
+  background-color: rgba(0,0,0,0.05);
+  color: #333;
+}
+
+/* Dropdown menu — the real site uses red btn-danger buttons */
+.navbar .dropdown-menu {
+  border-radius: 0;
+  -webkit-border-radius: 0;
+  min-width: 210px;
+}
+.navbar .dropdown-menu li > form {
+  margin: 0;
+  padding: 0;
+}
+.navbar .dropdown-menu li > form > button.btn {
+  display: block;
+  width: 100%;
+  border-radius: 0;
+  -webkit-border-radius: 0;
+  text-align: left;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  margin: 0;
+  font-size: 13px;
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+/* Remove double bottom border between items */
+.navbar .dropdown-menu li + li > form > button {
+  border-top: 1px solid rgba(255,255,255,0.15);
+}
+
+/* User dropdown (pull-right) */
+.navbar .btn-group.pull-right .dropdown-menu {
+  left: auto;
+  right: 0;
+}
+.navbar .btn-group.pull-right .dropdown-menu li > form > button {
+  text-align: left;
+}
+
+/* ── CONTENT AREA ──────────────────────────────── */
+.content-area {
+  padding: 16px 20px 30px;
+}
+
+/* ── PAGE HEADING ──────────────────────────────── */
+/* Blue bar style — matches "MSE Practical Schedule" heading in screenshots */
+.page-heading {
+  background-color: #2a7fc1;
+  color: #fff;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+/* ── STAT BOXES (dashboard) ────────────────────── */
+.stat-boxes {
+  display: table;
+  width: 100%;
+  border: 1px solid #ccc;
+  border-collapse: collapse;
+  margin-bottom: 18px;
+}
+.stat-box {
+  display: table-cell;
+  text-align: center;
+  padding: 14px 10px;
+  border-right: 1px solid #ccc;
+  background: #fff;
+  width: 25%;
+}
+.stat-box:last-child { border-right: none; }
+.stat-box-label {
+  font-size: 11px;
+  color: #777;
+  margin-bottom: 6px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.stat-box-value {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ── PANEL ─────────────────────────────────────── */
+.panel {
+  background: #fff;
+  border: 1px solid #ccc;
+  margin-bottom: 18px;
+}
+.panel-heading {
+  padding: 7px 14px;
+  background-color: #f0f0f0;
+  border-bottom: 1px solid #ccc;
+  font-size: 13px;
+  font-weight: 700;
+  color: #333;
+}
+.panel-body { padding: 14px; }
+
+/* ── TABLES ────────────────────────────────────── */
+/* Matching the real site's table style from screenshots */
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+table.data-table th {
+  background-color: #e8e8e8;
+  border: 1px solid #ccc;
+  padding: 7px 10px;
+  font-weight: 700;
+  text-align: left;
+  color: #222;
+}
+table.data-table td {
+  border: 1px solid #ccc;
+  padding: 6px 10px;
+  vertical-align: middle;
+  color: #333;
+}
+table.data-table tbody tr:nth-child(even) { background-color: #f9f9f9; }
+table.data-table tbody tr:hover { background-color: #f0f5fb; }
+
+/* ── FORM ELEMENTS ─────────────────────────────── */
+.form-group { margin-bottom: 14px; }
+.form-group label {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 4px;
+  color: #333;
+}
+.form-control {
+  display: block;
+  width: 100%;
+  height: 30px;
+  padding: 4px 8px;
+  font-size: 13px;
+  color: #555;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  outline: none;
+  font-family: inherit;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+}
+.form-control:focus {
+  border-color: #66afe9;
+  box-shadow: inset 0 1px 1px rgba(0,0,0,.075), 0 0 6px rgba(102,175,233,.5);
+}
+select.form-control { height: 30px; padding: 3px 6px; }
+textarea.form-control { height: auto; min-height: 80px; resize: vertical; }
+
+/* ── STATUS BADGES ─────────────────────────────── */
+.badge-green  { display: inline-block; padding: 2px 7px; font-size: 11px; color: #fff; background-color: #5cb85c; }
+.badge-orange { display: inline-block; padding: 2px 7px; font-size: 11px; color: #fff; background-color: #f0ad4e; }
+.badge-red    { display: inline-block; padding: 2px 7px; font-size: 11px; color: #fff; background-color: #d9534f; }
+
+/* ── EXTRA BUTTONS (non-Bootstrap) ─────────────── */
+.btn-sm-blue {
+  display: inline-block;
+  padding: 2px 9px;
+  font-size: 12px;
+  color: #fff;
+  background-color: #337ab7;
+  border: 1px solid #2e6da4;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn-sm-blue:hover { background-color: #286090; color: #fff; text-decoration: none; }
+
+.btn-sm-red {
+  display: inline-block;
+  padding: 2px 9px;
+  font-size: 12px;
+  color: #fff;
+  background-color: #d9534f;
+  border: 1px solid #d43f3a;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn-sm-red:hover { background-color: #c9302c; color: #fff; text-decoration: none; }
+
+/* ── FILTER BAR ────────────────────────────────── */
+.filter-bar {
+  background: #f8f8f8;
+  border: 1px solid #ccc;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.filter-bar label { font-weight: 600; margin-right: 3px; }
+.filter-bar input[type="text"],
+.filter-bar select {
+  height: 28px;
+  padding: 3px 7px;
+  border: 1px solid #ccc;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+/* ── LOGIN PAGE ────────────────────────────────── */
+.login-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 28px 15px 20px;
+}
+.login-outer { width: 430px; }
+
+.login-box {
+  background: #fff;
+  border: 1px solid #ccc;
+  border-bottom: none;
+}
+.login-box-header {
+  background-color: #2a7fc1;
+  color: #fff;
+  padding: 10px 16px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.login-box-body { padding: 18px 20px 20px; }
+.login-box label {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 4px;
+  color: #333;
+}
+.login-box input[type="text"],
+.login-box input[type="password"] {
+  display: block;
+  width: 100%;
+  height: 30px;
+  padding: 4px 8px;
+  font-size: 13px;
+  color: #555;
+  border: 1px solid #ccc;
+  outline: none;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+.login-box input:focus { border-color: #66afe9; }
+.login-box .form-actions { text-align: right; padding-top: 4px; }
+
+.login-info {
+  font-size: 13px;
+  border: 1px solid #ccc;
+  border-top: none;
+}
+.login-info table { width: 100%; border-collapse: collapse; }
+.login-info table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid #eee;
+  color: #333;
+  font-size: 13px;
+}
+.login-info table tr:last-child td { border-bottom: none; }
+.login-info table a { color: #d9534f; font-weight: 600; }
+
+.login-info-yellow {
+  background-color: #fcf8e3;
+  border: 1px solid #ccc;
+  border-top: none;
+  font-size: 13px;
+  padding: 6px 10px;
+  color: #555;
+  line-height: 1.6;
+}
+
+/* Society Cards */
+.society-card:hover {
+    border-color: #6eafc7 !important;
+    background-color: #fcfcfc !important;
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.society-card.selected {
+    border-color: #6eafc7 !important;
+    background-color: #fff0f0 !important;
+    box-shadow: 0 3px 10px rgba(204,0,0,0.2);
+}
+
+
+.society-card.selected {
+    border-color: #6eafc7 !important;
+    background-color: #fff0f0 !important;
+    box-shadow: 0 3px 10px rgba(204,0,0,0.2);
+}
+
+/* ========== NEW CSS FOR FORM SECTIONS ========== */
+.form-section {
+    background: #f9f9f9;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #e0e0e0;
+    border-radius: 5px;
+}
+
+.form-section h5 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #2a7fc1;
+    color: #2a7fc1;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.span2, .span3, .span4, .span6 {
+    padding: 0 10px;
+    box-sizing: border-box;
+}
+
+.span2 { width: 16.66%; }
+.span3 { width: 25%; }
+.span4 { width: 33.33%; }
+.span6 { width: 50%; }
+
+.report-preview {
+    background: white;
+    font-family: monospace;
+    font-size: 14px;
+}
+
+@media (max-width: 768px) {
+    .span2, .span3, .span4, .span6 { width: 100%; margin-bottom: 10px; }
+}
+
+
+
+/* Society Header */
+.society-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-bottom: 2px solid #2a7fc1;
+}
+
+.society-header img {
+    max-height: 60px;
+    width: auto;
+}
+
+.society-header h3 {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+
+
+/* Compact Society Header */
+.society-header {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #2a7fc1;
+}
+
+.position-card, .team-position-card {
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+.position-card h6, .team-position-card h6 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    color: #2a7fc1;
+}
+.member-card {
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 5px;
+    padding: 10px;
+    margin-bottom: 10px;
+    margin-left: 15px;
+}
+
+.position-card {
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+.position-card h6 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    color: #2a7fc1;
+}
+
+
+
+/* Status Badges */
+.label {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 14px;
+  color: #ffffff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+  vertical-align: baseline;
+  border-radius: 3px;
+}
+
+.label-success {
+  background-color: #5cb85c;
+}
+
+.label-warning {
+  background-color: #f0ad4e;
+}
+
+.label-info {
+  background-color: #5bc0de;
+}
+
+.label-important {
+  background-color: #d9534f;
+}
+
+
+.btn-sm-red {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 14px;
+  color: #fff;
+  background-color: #d9534f;
+  border: 1px solid #d43f3a;
+  cursor: pointer;
+  text-decoration: none;
+  border-radius: 3px;
+  line-height: 1.4;
+}
+.btn-sm-red:hover {
+  background-color: #c9302c;
+  color: #fff;
+  text-decoration: none;
+}
+
+.btn-filter {
+  background: #2a7fc1;
+  color: #fff;
+  border: none;
+  padding: 4px 15px;
+  border-radius: 3px;
+  cursor: pointer;
+  height: 30px;
+}
+.btn-filter:hover {
+  background: #1a5f91;
+}
+.btn-reset {
+  background: #ccc;
+  color: #333;
+  border: none;
+  padding: 4px 15px;
+  border-radius: 3px;
+  cursor: pointer;
+  height: 30px;
+}
+.btn-reset:hover {
+  background: #aaa;
+}
+.filter-panel {
+  background: #f8f8f8;
+  border: 1px solid #ccc;
+  border-top: none;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 0 0 4px 4px;
+}
+
+
+
+
+.btn-search {
+  background: #2a7fc1;
+  color: #fff;
+  border: none;
+  padding: 4px 15px;
+  border-radius: 3px;
+  cursor: pointer;
+  height: 30px;
+  white-space: nowrap;
+}
+.btn-search:hover {
+  background: #1a5f91;
+}
+
+
+
+
+
+
+
+
+/* ============================================================
+   ADDITIONAL STYLES - Status Badges & Fixes
+   ============================================================ */
+
+/* ── STATUS BADGES ─────────────────────────────────── */
+.status-badge {
+  display: inline-block;
+  padding: 3px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 3px;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-completed {
+  background-color: #5cb85c;
+  border: 1px solid #4cae4c;
+}
+
+.status-draft {
+  background-color: #f0ad4e;
+  border: 1px solid #eea236;
+}
+
+/* ── ACTION BUTTONS (Enhanced) ─────────────────────── */
+.action-btns {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.btn-sm-green {
+  display: inline-block;
+  padding: 2px 9px;
+  font-size: 12px;
+  color: #fff;
+  background-color: #5cb85c;
+  border: 1px solid #4cae4c;
+  cursor: pointer;
+  text-decoration: none;
+  border-radius: 3px;
+  line-height: 1.4;
+}
+
+.btn-sm-green:hover {
+  background-color: #449d44;
+  color: #fff;
+  text-decoration: none;
+}
+
+/* ── REMOVE DUPLICATE .btn-sm-red ──────────────────── */
+/* Keep only this version and remove the other */
+.btn-sm-red {
+  display: inline-block;
+  padding: 2px 9px;
+  font-size: 12px;
+  color: #fff;
+  background-color: #d9534f;
+  border: 1px solid #d43f3a;
+  cursor: pointer;
+  text-decoration: none;
+  border-radius: 3px;
+  line-height: 1.4;
+}
+
+.btn-sm-red:hover {
+  background-color: #c9302c;
+  color: #fff;
+  text-decoration: none;
+}
+
+/* ── FILTER PANEL IMPROVEMENTS ────────────────────── */
+.filter-panel {
+  background: #f8f8f8;
+  border: 1px solid #ccc;
+  border-top: none;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 0 0 4px 4px;
+}
+
+/* ── SOCIETY CARDS (Remove duplicate) ─────────────── */
+/* Keep only one version of .society-card.selected */
+.society-card {
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.society-card:hover {
+  border-color: #6eafc7 !important;
+  background-color: #fcfcfc !important;
+  transform: translateY(-5px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.society-card.selected {
+  border-color: #6eafc7 !important;
+  background-color: #fff0f0 !important;
+  box-shadow: 0 3px 10px rgba(204,0,0,0.2);
+}
+
+/* ── RESPONSIVE TABLE WRAPPER ──────────────────────── */
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-wrap table {
+  min-width: 900px;
+}
+
+@media (max-width: 768px) {
+  .table-wrap table {
+    min-width: 700px;
+    font-size: 12px;
+  }
+  
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .filter-bar .filter-group {
+    flex-wrap: wrap;
+  }
+  
+  .filter-bar .search-input {
+    width: 100% !important;
+  }
+}
+
+
+/* ── STATUS BADGES ─────────────────────────────────── */
+.status-badge {
+  display: inline-block;
+  padding: 3px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 3px;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-completed {
+  background-color: #5cb85c;
+  border: 1px solid #4cae4c;
+}
+
+.status-draft {
+  background-color: #f0ad4e;
+  border: 1px solid #eea236;
+}
+
+
+
+/* Add to gndec-style.css */
+.form-group label[for]::after {
+  content: " *";
+  color: #d9534f;
+  font-weight: bold;
+}
+
+/* For fields that are conditionally required */
+.form-group .required-star {
+  color: #d9534f;
+  font-weight: bold;
+  margin-left: 2px;
+}
+
+/* Admin panel additional styles */
+.admin-table { font-size: 12px; }
+.admin-table th { background-color: #1a3a5c; color: #fff; }
+.admin-nav { background: #1a3a5c; }
+.admin-nav a { color: #fff; }
+.admin-card { background: #fff; border: 1px solid #ccc; border-radius: 4px; padding: 15px; margin-bottom: 15px; }
+.admin-card h4 { margin: 0 0 10px; color: #2a7fc1; border-bottom: 2px solid #2a7fc1; padding-bottom: 8px; }
+.filter-group { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; }
